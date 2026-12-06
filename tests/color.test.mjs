@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {parseHex,hexOf,simulate,contrast,hsl,nearestName,matrices,palette} from '../src/color.mjs';
+test('hex conversion',()=>{assert.deepEqual(parseHex('#ff8000'),[255,128,0]);assert.equal(hexOf([255,128,0]),'#ff8000');assert.throws(()=>parseHex('red'))});
+test('identity and zero strength',()=>{for(const mode of Object.keys(matrices)){assert.deepEqual(simulate([124,75,221],mode,0),[124,75,221]);assert.deepEqual(simulate([0,0,0],mode),[0,0,0]);assert.deepEqual(simulate([255,255,255],mode),[255,255,255])}assert.deepEqual(simulate([20,100,200]),[20,100,200])});
+test('reference red transforms and grayscale',()=>{assert.deepEqual(simulate([255,0,0],'protan'),[109,95,0]);assert.deepEqual(simulate([255,0,0],'mono'),[127,127,127]);assert.notDeepEqual(simulate([255,0,0],'deutan'),[255,0,0])});
+test('contrast endpoints and symmetry',()=>{assert.equal(contrast([0,0,0],[255,255,255]),21);assert.equal(contrast([127,127,127],[127,127,127]),1);assert.equal(contrast([32,0,0],[200,200,200]),contrast([200,200,200],[32,0,0]))});
+test('HSL and basic names',()=>{assert.deepEqual(hsl([255,0,0]),[0,100,50]);assert.deepEqual(hsl([128,128,128]),[0,0,50]);assert.equal(nearestName([0,0,255]),'Blue')});
+test('invalid modes and strengths',()=>{assert.throws(()=>simulate([1,2,3],'constructor'));assert.throws(()=>simulate([1,2,3],'normal',NaN));assert.throws(()=>simulate([1,2,3],'normal',2))});
+test('palette values and simulated ranges',()=>{for(const c of palette)for(const mode of Object.keys(matrices))assert.ok(simulate(parseHex(c),mode,.6).every(x=>Number.isInteger(x)&&x>=0&&x<=255))});

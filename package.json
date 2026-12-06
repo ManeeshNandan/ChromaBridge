@@ -1,0 +1,1 @@
+{"name":"chromabridge","version":"0.1.0","private":true,"type":"module","scripts":{"test":"node --test tests/*.test.mjs","check":"node --check src/app.mjs && node --check sw.js"},"license":"GPL-3.0-only"}
