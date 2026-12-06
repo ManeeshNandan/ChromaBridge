@@ -1,4 +1,4 @@
-# Release qualification — 1.0.0-rc.4
+# Release qualification — 1.0.0-rc.5
 
 This is a release candidate, not a stable or medical release. Unit and browser results must be checked for the exact candidate commit in GitHub Actions; no passing status is asserted by this document.
 
@@ -30,6 +30,12 @@ Run browser checks locally: `npm install --no-save --package-lock=false --ignore
 - Browser checks for form label association and tool navigation targets.
 - Package verification compares every archived file with the exact Git blob from HEAD, rejects duplicate/unexpected/missing entries, and records SOURCE_COMMIT.txt alongside SHA256SUMS.
 - Local media qualification requires FFmpeg and ffprobe in PATH; local archive verification requires Python 3 and Git.
+
+## RC5 additions
+- Explicit vision-strength label; responsive form and grid sizing at 320px, with overflow diagnostics in browser tests.
+- Video can start playback before a drawable frame is available; transparent/empty frames cannot be silently analysed or exported. Retry frame acquisition and report unavailable frames.
+- Media regression exercises playback before frame analysis and verifies a full second of recording before stopping; retains ffprobe validation.
+- RC4 extension installation/popup test passed. RC5 still requires exact-commit browser and packaging results.
 
 ## Outstanding release gates
 - Real iOS Safari and Android Chrome; physical cameras, permission cancellation and installed voices.

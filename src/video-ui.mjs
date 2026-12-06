@@ -8,7 +8,8 @@ export function initVideo({$,download,settings}){
  const mime=()=>typeof MediaRecorder!=='undefined'&&typeof MediaRecorder.isTypeSupported==='function'&&typeof canvas.captureStream==='function'?pickMime(m=>MediaRecorder.isTypeSupported(m)):null;
  function controls(){
   const busy=!!rec;
-  for(const id of ['videoPlay','videoSeek','videoSnapshot','videoAnalyse'])$(id).disabled=!ready||!frameReady||busy;
+  $('videoPlay').disabled=!ready||busy;
+  for(const id of ['videoSeek','videoSnapshot','videoAnalyse'])$(id).disabled=!ready||!frameReady||busy;
   $('videoPause').disabled=!ready||busy;
   $('videoRecord').disabled=!ready||!frameReady||busy||!recordingAvailable;
   $('videoStopRecord').disabled=!busy||rec.stopping;
@@ -19,8 +20,11 @@ export function initVideo({$,download,settings}){
  function draw(){
   if(!ready||video.readyState<2||video.seeking)return false;
   const [mode,strength]=settings(),operation=$('videoFilter').value;
-  source.drawImage(video,0,0,raw.width,raw.height);
+  source.clearRect(0,0,raw.width,raw.height);source.drawImage(video,0,0,raw.width,raw.height);
   const data=source.getImageData(0,0,raw.width,raw.height);
+  // A decoded metadata event can precede an actual drawable frame. Never analyse/export an empty canvas.
+  let opaque=false;for(let i=3;i<data.data.length;i+=4){if(data.data[i]>=128){opaque=true;break}}
+  if(!opaque){frameReady=false;controls();return false}
   if(operation==='raw')ctx.putImageData(data,0,0);
   else {data.data.set(processPixels(data.data,raw.width,{mode,strength,operation,pattern:$('videoPattern').checked,brightness:Number($('videoBrightness').value),contrast:Number($('videoContrast').value),saturation:Number($('videoSaturation').value)}));ctx.putImageData(data,0,0)}
   frameReady=true;$('videoSeek').value=String(video.currentTime);$('videoTime').textContent=video.currentTime.toFixed(1)+' / '+video.duration.toFixed(1)+' s';controls();return true;
@@ -31,7 +35,7 @@ export function initVideo({$,download,settings}){
   if(r.recorder.state!=='inactive'){try{r.recorder.stop()}catch{r.save=false;r.stream.getTracks().forEach(t=>t.stop());rec=null;controls()}}
   recordStatus(message);controls();
  }
- function tick(){if(!ready)return;if(!video.paused&&!video.ended)safeDraw();if(rec&&!rec.stopping&&recordingLimit(rec.bytes,performance.now()-rec.start))finishRecord(true,'Recording limit reached. Finalizing…');timer=setTimeout(tick,1000/limits.fps)}
+ function tick(){if(!ready)return;if((!video.paused&&!video.ended)||!frameReady)safeDraw();if(rec&&!rec.stopping&&recordingLimit(rec.bytes,performance.now()-rec.start))finishRecord(true,'Recording limit reached. Finalizing…');timer=setTimeout(tick,1000/limits.fps)}
  function clear(){
   revision++;video.onloadedmetadata=video.onloadeddata=video.onerror=null;finishRecord(false,'Recording discarded.');if(timer!==null)clearTimeout(timer);timer=null;
   ready=false;frameReady=false;video.pause();video.removeAttribute('src');video.load();if(url)URL.revokeObjectURL(url);url=null;
@@ -54,8 +58,8 @@ export function initVideo({$,download,settings}){
  for(const id of ['videoFilter','videoPattern','videoBrightness','videoContrast','videoSaturation','mode','strength'])$(id).addEventListener('input',safeDraw);
  for(const id of ['applyProfile','applyPreset'])$(id).addEventListener('click',safeDraw);
  $('videoClear').addEventListener('click',()=>{clear();status('Video cleared.')});
- $('videoSnapshot').addEventListener('click',()=>{if(!rec&&safeDraw())canvas.toBlob(b=>{if(b)download(b,'chromabridge-video-frame.png');else status('Frame export failed.')},'image/png')});
- $('videoAnalyse').addEventListener('click',()=>{if(!rec&&safeDraw()){const colors=dominant(source.getImageData(0,0,raw.width,raw.height).data,8),root=$('videoAnalysis');root.replaceChildren();for(const c of colors){const p=document.createElement('p');p.textContent=nearestName(c.rgb)+' · '+hexOf(c.rgb)+' · '+(c.fraction*100).toFixed(1)+'%';root.append(p)}}});
+ $('videoSnapshot').addEventListener('click',()=>{if(rec)return;if(!safeDraw()){status('No drawable video frame yet. Start playback or seek, then try again.');return}canvas.toBlob(b=>{if(b)download(b,'chromabridge-video-frame.png');else status('Frame export failed.')},'image/png')});
+ $('videoAnalyse').addEventListener('click',()=>{const root=$('videoAnalysis');root.replaceChildren();if(rec)return;if(!safeDraw()){root.textContent='No drawable video frame yet. Start playback or seek, then try again.';return}const colors=dominant(source.getImageData(0,0,raw.width,raw.height).data,8);if(!colors.length){root.textContent='No opaque pixels in this frame.';return}for(const c of colors){const p=document.createElement('p');p.textContent=nearestName(c.rgb)+' · '+hexOf(c.rgb)+' · '+(c.fraction*100).toFixed(1)+'%';root.append(p)}});
  $('videoRecord').addEventListener('click',async()=>{
   if(rec||!ready||!safeDraw())return;let stream,r;
   try{

@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 test.beforeEach(async({page})=>{await page.goto('./');await expect(page.locator('#devStatus')).toContainText('passed')});
 test('all tools initialize under project path and CSP',async({page})=>{
- await expect(page.locator('header .version')).toContainText('1.0.0-rc.4');
+ await expect(page.locator('header .version')).toContainText('1.0.0-rc.5');
  await expect(page.locator('nav a')).toHaveCount(12);
  await expect(page.locator('#ratio')).toContainText(':1');
  await expect(page.locator('#chartPreview svg')).toBeVisible();
@@ -96,7 +96,8 @@ test('extension scanner skips gradient backgrounds',async({page})=>{
 test('skip link moves keyboard focus to main and narrow layout fits',async({page})=>{
  await page.keyboard.press('Tab');await expect(page.locator('.skip')).toBeFocused();await page.keyboard.press('Enter');await expect(page.locator('#main')).toBeFocused();
  await page.setViewportSize({width:320,height:700});
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ const layout=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('main,header,footer,section,fieldset,.controls,nav')].filter(el=>el.getBoundingClientRect().right>innerWidth+1||el.scrollWidth>el.clientWidth+2).map(el=>({id:el.id,tag:el.tagName,client:el.clientWidth,scroll:el.scrollWidth,right:Math.round(el.getBoundingClientRect().right)}))}));
+ expect(layout.scrollWidth,JSON.stringify(layout)).toBeLessThanOrEqual(layout.width+1);
 });
 
 test('tool navigation anchors and form controls have accessible names',async({page})=>{

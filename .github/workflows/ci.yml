@@ -61,5 +61,5 @@ jobs:
         run: git rev-parse HEAD > dist/SOURCE_COMMIT.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: ChromaBridge-rc4-packages
+          name: ChromaBridge-rc5-packages
           path: dist/

@@ -8,12 +8,14 @@ test('local video playback, frame export, recording and clear',async({page,brows
  await page.locator('#videoFile').setInputFiles({name:'fixture.webm',mimeType:'video/webm',buffer:await readFile('test-fixtures/clip.webm')});
  await expect(page.locator('#videoStatus')).toContainText('Video ready');await expect(page.locator('#videoPlay')).toBeEnabled();
  await page.locator('#mode').selectOption('protan');await page.locator('#videoFilter').selectOption('simulate');
+ await page.locator('#videoPlay').click();await expect.poll(()=>page.locator('#localVideo').evaluate(v=>v.currentTime)).toBeGreaterThan(0.15);
+ await page.locator('#videoPause').click();await expect.poll(()=>page.locator('#localVideo').evaluate(v=>v.paused&&!v.seeking&&v.readyState>=2)).toBe(true);
+ await expect(page.locator('#videoAnalyse')).toBeEnabled();
  await page.locator('#videoAnalyse').click();await expect(page.locator('#videoAnalysis')).toContainText('#');
  const [png]=await Promise.all([page.waitForEvent('download'),page.locator('#videoSnapshot').click()]);expect(png.suggestedFilename()).toBe('chromabridge-video-frame.png');
- await page.locator('#videoPlay').click();await expect.poll(()=>page.locator('#localVideo').evaluate(v=>v.currentTime)).toBeGreaterThan(0.15);
- await page.locator('#videoPause').click();await expect.poll(()=>page.locator('#localVideo').evaluate(v=>v.paused)).toBe(true);
+ const beforeRecord=await page.locator('#localVideo').evaluate(v=>v.currentTime);
  await expect(page.locator('#videoRecord')).toBeEnabled();await page.locator('#videoRecord').click();await expect(page.locator('#videoRecordStatus')).toContainText('Recording processed');
- await expect.poll(()=>page.locator('#localVideo').evaluate(v=>v.currentTime)).toBeGreaterThan(1.0);
+ await expect.poll(()=>page.locator('#localVideo').evaluate(v=>v.currentTime)).toBeGreaterThan(beforeRecord+1.0);
  const [clip]=await Promise.all([page.waitForEvent('download'),page.locator('#videoStopRecord').click()]);expect(clip.suggestedFilename()).toMatch(/chromabridge-video\.(webm|mp4)$/);
  const file=await clip.path();const bytes=await readFile(file);expect(bytes.length).toBeGreaterThan(100);
  const {execFileSync}=await import('node:child_process');

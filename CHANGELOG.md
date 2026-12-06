@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-rc.5
+- Fix vision-strength accessible label association and narrow viewport reflow.
+- Gate video frame operations on drawable pixels, allow playback before frame readiness and report unavailable frames.
+- Strengthen media playback and layout diagnostics without removing failed assertions.
+
 ## 1.0.0-rc.4
 - Install FFmpeg explicitly in CI and inspect fixture/export metadata.
 - Verify source and extension archives against exact Git tree bytes and record source commit.

@@ -18,3 +18,13 @@ fieldset{border:1px solid var(--line);border-radius:12px;margin:20px 0;padding:1
 
 /* Narrow-screen layout and keyboard navigation. */
 main,section,fieldset,.controls>label{min-width:0}fieldset{max-width:100%}input[type=file]{width:100%;min-width:0}button,nav a{max-width:100%;overflow-wrap:anywhere}#main:focus{outline:none}.chart-table-wrap,.chart-preview{max-width:100%}@media(max-width:360px){.comparison{grid-template-columns:minmax(0,1fr)}.controls>label{max-width:100%}}
+
+/* Reflow content at narrow widths; scroll only intrinsically wide data tables/charts. */
+header,main,footer,section,fieldset,.hero,.comparison>div,.controls>label,details{min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
+.controls>label{flex-shrink:1}
+input,select,textarea,output,button,legend,summary{min-inline-size:0;max-inline-size:100%}
+input[type=file]{inline-size:100%;max-inline-size:100%}
+.check{flex-wrap:wrap;max-inline-size:100%}.check input{flex:0 0 24px}
+.chart-preview,.chart-table-wrap{inline-size:100%;min-inline-size:0;overflow-x:auto}
+.palette,.checks{grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))}
+@media(max-width:360px){header,main,footer{padding-inline:12px}section{padding-inline:12px}fieldset{padding-inline:10px;margin-inline:0}.controls{gap:8px}.controls>label:not(.check){flex:1 1 100%;inline-size:100%}nav a{flex:1 1 100px;text-align:center}h1{font-size:2.25rem}.comparison{grid-template-columns:minmax(0,1fr)}}
