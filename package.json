@@ -1,11 +1,11 @@
 {
   "name": "chromabridge",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check src/app.mjs && node --check src/color.mjs && node --check src/image.mjs && node --check sw.js && node --check src/profile.mjs && node --check src/profile-ui.mjs && node --check src/camera.mjs && node --check src/camera-ui.mjs && node --check src/chart.mjs && node --check src/chart-ui.mjs && node --check src/document.mjs && node --check src/document-ui.mjs && node --check src/video.mjs && node --check src/video-ui.mjs"
+    "check": "node --check src/app.mjs && node --check src/color.mjs && node --check src/image.mjs && node --check sw.js && node --check src/profile.mjs && node --check src/profile-ui.mjs && node --check src/camera.mjs && node --check src/camera-ui.mjs && node --check src/chart.mjs && node --check src/chart-ui.mjs && node --check src/document.mjs && node --check src/document-ui.mjs && node --check src/video.mjs && node --check src/video-ui.mjs && node --check src/games.mjs && node --check src/games-ui.mjs"
   },
   "license": "GPL-3.0-only"
 }

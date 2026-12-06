@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0
+- Four educational games: colour match, odd colour, hue arrangement and symbol match.
+- Three difficulty levels, optional timed rounds with pause, skip and session summaries.
+- Bounded local progress history, participation achievements, JSON export and deletion.
+- Accessibility lessons, eight new engine tests and updated offline assets.
+
 ## 0.7.0
 - Local Video Studio with playback, seeking and original/processed previews.
 - Live simulation, experimental enhancement, manual adjustments and pattern overlay.

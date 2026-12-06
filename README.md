@@ -2,7 +2,7 @@
 
 **Bridging the colour gap.**
 
-A privacy-first, open-source colour accessibility toolkit for the web. Version 0.7.0 is an early functional preview, not a clinically validated tool.
+A privacy-first, open-source colour accessibility toolkit for the web. Version 0.8.0 is an early functional preview, not a clinically validated tool.
 
 ## Features
 - Vision Studio: protanopia, deuteranopia, tritanopia and grayscale approximation; adjustable blend, live swatches.
@@ -15,6 +15,7 @@ A privacy-first, open-source colour accessibility toolkit for the web. Version 0
 - Chart Studio: local CSV/JSON import (1–12 unique categories), bar/line/pie/donut charts, three palettes, simulation, patterns, value labels, semantic data table, approximate colour-pair audit and palette suggestion, SVG and 2× PNG export.
 - Document Studio: restricted static SVG import, solid-paint inventory, assumed-background text contrast, heuristic confusion checks, simulation and experimental recolouring, original/processed preview, SVG/PNG and JSON report export.
 - Video Studio: local video playback and seeking, live simulation, experimental enhancement, manual controls and pattern overlays, original-frame colour inventory, PNG snapshots and optional silent processed clip recording.
+- Gaming Lab: colour matching, odd colour, hue ordering and non-colour symbol matching; three difficulty levels, optional timed rounds with pause, skip, participation achievements, bounded local history and JSON export, educational accessibility lessons.
 - Offline app shell after successful service worker installation; no backend, accounts, analytics or external runtime libraries.
 
 ## Run locally
@@ -58,9 +59,13 @@ This release accepts a restricted static SVG subset only: basic shapes, groups, 
 
 Inputs up to 100 MiB, 10 minutes and bounded decoded dimensions; browser-supported codecs only. The original preview is muted. Processed preview is downscaled to a maximum 480-pixel longest edge at approximately 10 fps, subject to device performance. Recording requires canvas captureStream and MediaRecorder with a supported WebM or MP4 encoder; it captures the processed preview in real time, without audio, and stops at 60 seconds or the source end. A 32 MiB output buffer limit discards oversized recordings. Hiding or clearing the page cancels recording; no full-resolution transcoding, audio preservation, subtitle processing or guaranteed codec compatibility. Enhancement is experimental and not guaranteed to improve accessibility.
 
+## Gaming lab limitations
+
+Games are educational entertainment, not screening, treatment or diagnostic tools. Colour games rely on visual discrimination, while symbol matching includes explicit symbol names. Hue ordering uses two anchors and avoids wraparound. Timed mode is optional and can be paused; hiding the page pauses timed play. Only completed eight-round sessions are saved, up to 100 records in browser storage, with clear and export controls. Achievements reward participation; scores have no clinical interpretation and do not modify profiles. Browser interaction and assistive-technology validation are pending.
+
 ## Roadmap
 
-Direct PDF support; expanded educational vision exercises and games; browser extension and developer SDK. Browser, device and user validation are pending.
+Direct PDF support; browser extension and developer SDK. Browser, device and user validation are pending.
 
 ## License
 
