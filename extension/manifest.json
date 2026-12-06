@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ChromaBridge – Colour Accessibility",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "description": "User-initiated local contrast sampling and visible-page colour simulation.",
   "permissions": [
     "activeTab",
@@ -12,5 +12,6 @@
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'"
-  }
+  },
+  "version_name": "1.0.0-rc.3"
 }

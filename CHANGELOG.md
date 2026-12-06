@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.3
+- Correct scanner test fixtures; verify complex background exclusion.
+- Guard stale recorder events and release tracks on inactive recorder failures.
+- Chromium local video and unpacked extension smoke tests; keyboard skip-link and narrow viewport checks.
+- CI-gated source and extension archives with SHA-256 checksums.
+
 ## 1.0.0-rc.2
 - Byte-exact linear RGB lookup and neutral pixel-processing fast path.
 - Offline query navigation and existing registration reuse.

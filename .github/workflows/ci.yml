@@ -24,6 +24,10 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @playwright/test@1.65.2
       - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Generate synthetic video fixture
+        run: |
+          mkdir -p test-fixtures
+          ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc2=size=160x120:rate=10 -t 8 -c:v libvpx -pix_fmt yuv420p -an test-fixtures/clip.webm
       - run: npm run test:browser
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -31,3 +35,20 @@ jobs:
           name: browser-test-failures
           path: test-results/
           if-no-files-found: ignore
+  package:
+    needs: [test, browser]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package exact qualified commit
+        run: |
+          mkdir -p dist
+          git archive --format=zip --prefix=ChromaBridge/ HEAD > dist/ChromaBridge-source.zip
+          git archive --format=zip HEAD extension LICENSE > dist/ChromaBridge-extension.zip
+          cd dist
+          sha256sum *.zip > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChromaBridge-rc3-packages
+          path: dist/

@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 test.beforeEach(async({page})=>{await page.goto('./');await expect(page.locator('#devStatus')).toContainText('passed')});
 test('all tools initialize under project path and CSP',async({page})=>{
- await expect(page.locator('header .version')).toContainText('1.0.0-rc.2');
+ await expect(page.locator('header .version')).toContainText('1.0.0-rc.3');
  await expect(page.locator('nav a')).toHaveCount(12);
  await expect(page.locator('#ratio')).toContainText(':1');
  await expect(page.locator('#chartPreview svg')).toBeVisible();
@@ -82,9 +82,19 @@ test('late camera permission result is discarded after stop',async({page,browser
 test('extension scanner samples simple text without exporting text content',async({page})=>{
  const r=await page.evaluate(async()=>{
   const {scanPage}=await import('./extension/scan.mjs');
-  document.body.replaceChildren();
+  document.body.replaceChildren();document.documentElement.style.cssText='background:#fff;color:#000';document.body.style.cssText='background:#fff;color:#000';
   const p=document.createElement('p');p.textContent='PRIVATE TEST TEXT';p.style.cssText='color:#777;background-color:#fff;';document.body.append(p);
   return scanPage();
  });
  expect(r.samples.some(s=>s.element==='p')).toBe(true);expect(JSON.stringify(r)).not.toContain('PRIVATE TEST TEXT');
+});
+
+test('extension scanner skips gradient backgrounds',async({page})=>{
+ const r=await page.evaluate(async()=>{const {scanPage}=await import('./extension/scan.mjs');document.body.replaceChildren();document.documentElement.style.background='#fff';document.body.style.background='#fff';const p=document.createElement('p');p.textContent='Complex background';p.style.cssText='color:#777;background:linear-gradient(white,black)';document.body.append(p);return scanPage()});
+ expect(r.samples.some(s=>s.element==='p')).toBe(false);expect(r.skipped).toBeGreaterThan(0);
+});
+test('skip link moves keyboard focus to main and narrow layout fits',async({page})=>{
+ await page.keyboard.press('Tab');await expect(page.locator('.skip')).toBeFocused();await page.keyboard.press('Enter');await expect(page.locator('#main')).toBeFocused();
+ await page.setViewportSize({width:320,height:700});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });

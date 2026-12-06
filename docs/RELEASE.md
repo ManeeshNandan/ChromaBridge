@@ -1,4 +1,4 @@
-# Release qualification — 1.0.0-rc.2
+# Release qualification — 1.0.0-rc.3
 
 This is a release candidate, not a stable or medical release. Unit and browser results must be checked for the exact candidate commit in GitHub Actions; no passing status is asserted by this document.
 
@@ -15,6 +15,14 @@ Run browser checks locally: `npm install --no-save --package-lock=false --ignore
 - Exact byte transfer lookup and neutral processing copy-path equivalence checks.
 - Offline query-string navigation; existing worker registration can be reused offline.
 - Synthetic Chromium camera freeze/stop and late permission cancellation tests, denied permission tests across engines, and extension scanner DOM tests. These do not qualify physical cameras or actual extension installation.
+
+## RC3 additions
+- Corrected scanner test fixture; explicit gradient exclusion regression.
+- Chromium synthetic VP8 video playback, PNG snapshot, silent recording and clear smoke test.
+- Actual unpacked Chromium extension installation and popup startup/restricted-tab handling smoke test. Active-tab permission grant and capture on a real user webpage still require manual acceptance.
+- Keyboard skip link and narrow layout check.
+- Source and extension archives with SHA-256 checksums only after both CI gates pass.
+- For local browser media tests generate test-fixtures/clip.webm with: `mkdir -p test-fixtures; ffmpeg -f lavfi -i testsrc2=size=160x120:rate=10 -t 8 -c:v libvpx -pix_fmt yuv420p -an test-fixtures/clip.webm`.
 
 ## Outstanding release gates
 - Real iOS Safari and Android Chrome; physical cameras, permission cancellation and installed voices.

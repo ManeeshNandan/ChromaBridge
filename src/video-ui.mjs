@@ -33,7 +33,7 @@ export function initVideo({$,download,settings}){
  }
  function tick(){if(!ready)return;if(!video.paused&&!video.ended)safeDraw();if(rec&&!rec.stopping&&recordingLimit(rec.bytes,performance.now()-rec.start))finishRecord(true,'Recording limit reached. Finalizing…');timer=setTimeout(tick,1000/limits.fps)}
  function clear(){
-  revision++;finishRecord(false,'Recording discarded.');if(timer!==null)clearTimeout(timer);timer=null;
+  revision++;video.onloadedmetadata=video.onloadeddata=video.onerror=null;finishRecord(false,'Recording discarded.');if(timer!==null)clearTimeout(timer);timer=null;
   ready=false;frameReady=false;video.pause();video.removeAttribute('src');video.load();if(url)URL.revokeObjectURL(url);url=null;
   raw.width=raw.height=canvas.width=canvas.height=1;$('videoAnalysis').replaceChildren();$('videoTime').textContent='';controls();
  }
@@ -62,12 +62,12 @@ export function initVideo({$,download,settings}){
    const m=mime();if(!m)throw Error('Recording not supported in this browser.');if(video.ended)throw Error('Seek to an earlier position before recording.');
    stream=canvas.captureStream(limits.fps);const recorder=new MediaRecorder(stream,{mimeType:m,videoBitsPerSecond:1000000});
    r={recorder,stream,chunks:[],bytes:0,start:performance.now(),save:true,stopping:false,deadline:null};rec=r;
-   recorder.ondataavailable=e=>{if(!r.save||!e.data.size)return;if(r.bytes+e.data.size>limits.recordBytes){r.save=false;finishRecord(false,'Recording exceeded memory limit; discarded.');return}r.bytes+=e.data.size;r.chunks.push(e.data);if(recordingLimit(r.bytes,performance.now()-r.start))finishRecord(true,'Recording limit reached. Finalizing…')};
-   recorder.onerror=()=>finishRecord(false,'Recorder failed; recording discarded.');
+   recorder.ondataavailable=e=>{if(rec!==r||!r.save||!e.data.size)return;if(r.bytes+e.data.size>limits.recordBytes){r.save=false;finishRecord(false,'Recording exceeded memory limit; discarded.');return}r.bytes+=e.data.size;r.chunks.push(e.data);if(recordingLimit(r.bytes,performance.now()-r.start))finishRecord(true,'Recording limit reached. Finalizing…')};
+   recorder.onerror=()=>{if(rec===r)finishRecord(false,'Recorder failed; recording discarded.')};
    recorder.onstop=()=>{clearTimeout(r.deadline);r.stream.getTracks().forEach(t=>t.stop());if(rec!==r)return;rec=null;controls();if(r.save&&r.chunks.length){try{const format=recorder.mimeType||m;download(new Blob(r.chunks,{type:format}),'chromabridge-video.'+extension(format));recordStatus('Silent clip export requested.')}catch{recordStatus('Unable to export recording.')}}else recordStatus('Recording discarded or empty.')};
    recorder.start(500);r.deadline=setTimeout(()=>finishRecord(true,'60-second limit reached. Finalizing…'),limits.recordSeconds*1000);controls();recordStatus('Recording processed preview (no audio). Stop to export.');
    await video.play();
-  }catch(e){if(rec===r&&r)finishRecord(false,e.message);else stream?.getTracks().forEach(t=>t.stop());recordStatus(e.message)}
+  }catch(e){if(rec===r&&r){if(r.recorder.state==='inactive'){clearTimeout(r.deadline);r.save=false;r.stream.getTracks().forEach(t=>t.stop());rec=null;controls()}else finishRecord(false,e.message)}else stream?.getTracks().forEach(t=>t.stop());recordStatus(e.message)}
  });
  $('videoStopRecord').addEventListener('click',()=>finishRecord(true,'Finalizing clip…'));
  document.addEventListener('visibilitychange',()=>{if(document.hidden){finishRecord(false,'Recording discarded because the page was hidden.');video.pause()}});

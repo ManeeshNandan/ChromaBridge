@@ -15,3 +15,6 @@ fieldset{border:1px solid var(--line);border-radius:12px;margin:20px 0;padding:1
 .game-target,.game-choices{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 0}.game-tile{display:inline-grid;place-items:center;width:clamp(58px,14vw,96px);height:clamp(58px,14vw,96px);border:2px solid #a6b5c8;border-radius:12px;font-size:2rem;font-weight:800;color:#fff;text-shadow:0 1px 3px #000,1px 0 2px #000,-1px 0 2px #000;flex-shrink:0}.game-tile:disabled{opacity:1;border:3px solid #fff;cursor:default}.game-tile:focus-visible{outline:3px solid #ffdf8a;outline-offset:4px}#gameHistory{padding-left:24px;overflow-wrap:anywhere}#games summary{padding:6px 0}
 
 #devInput{width:100%;max-width:100%;resize:vertical;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);padding:12px;border-radius:8px;margin-bottom:12px}#developer a{color:var(--accent)}
+
+/* Narrow-screen layout and keyboard navigation. */
+main,section,fieldset,.controls>label{min-width:0}fieldset{max-width:100%}input[type=file]{width:100%;min-width:0}button,nav a{max-width:100%;overflow-wrap:anywhere}#main:focus{outline:none}.chart-table-wrap,.chart-preview{max-width:100%}@media(max-width:360px){.comparison{grid-template-columns:minmax(0,1fr)}.controls>label{max-width:100%}}

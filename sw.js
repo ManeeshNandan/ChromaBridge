@@ -1,5 +1,5 @@
 // A versioned app shell: do not mix network modules with an older cached HTML shell.
-const VERSION='1.0.0-rc.2';
+const VERSION='1.0.0-rc.3';
 const PREFIX='chromabridge:'+self.registration.scope+':';
 const CACHE=PREFIX+VERSION;
 const ASSETS=['./','./index.html','./style.css','./src/app.mjs','./src/color.mjs','./src/image.mjs','./src/profile.mjs','./src/profile-ui.mjs','./src/camera.mjs','./src/camera-ui.mjs','./src/chart.mjs','./src/chart-ui.mjs','./src/document.mjs','./src/document-ui.mjs','./src/video.mjs','./src/video-ui.mjs','./src/games.mjs','./src/games-ui.mjs','./src/sdk.mjs','./src/developer-ui.mjs','./manifest.webmanifest','./icon.svg'];
