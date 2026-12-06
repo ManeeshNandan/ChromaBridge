@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-rc.6
+- Require release-marked matching HTML and correct JS/CSS MIME types before worker activation.
+- Add simulated worker upgrade and rejected-release regression with profile preservation.
+- Add read-only exact-byte live deployment verifier and unit tests; record passing RC5 evidence.
+
 ## 1.0.0-rc.5
 - Fix vision-strength accessible label association and narrow viewport reflow.
 - Gate video frame operations on drawable pixels, allow playback before frame readiness and report unavailable frames.

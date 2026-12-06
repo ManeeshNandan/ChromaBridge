@@ -5,3 +5,5 @@ test('offline shell references only existing files and all UI module imports',()
 test('HTML has unique IDs and restricted CSP',()=>{const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);for(const d of ["script-src 'self'","object-src 'none'","base-uri 'none'","frame-src 'none'"])assert.ok(html.includes(d));assert.doesNotMatch(html,/<script\b(?![^>]*\bsrc=)[^>]*>/i)});
 
 test('extension display version agrees with the application candidate',()=>{const ext=JSON.parse(readFileSync('extension/manifest.json','utf8'));assert.equal(ext.version_name,pkg.version);assert.equal(ext.version,pkg.version.split('-')[0])});
+
+test('HTML carries exact worker release marker',()=>{assert.ok(html.includes('<meta name="chromabridge-release" content="'+pkg.version+'">'))});

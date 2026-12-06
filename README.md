@@ -2,7 +2,7 @@
 
 **Bridging the colour gap.**
 
-A privacy-first, open-source colour accessibility toolkit for the web. Version 1.0.0-rc.5 is a release candidate, not a stable or clinically validated tool. See [release qualification](docs/RELEASE.md).
+A privacy-first, open-source colour accessibility toolkit for the web. Version 1.0.0-rc.6 is a release candidate, not a stable or clinically validated tool. See [release qualification](docs/RELEASE.md).
 
 ## Features
 - Vision Studio: protanopia, deuteranopia, tritanopia and grayscale approximation; adjustable blend, live swatches.
@@ -28,6 +28,8 @@ RC2 Node checks passed; browser checks had three scanner-fixture failures (19 pa
 RC3 passed its Node gate but stopped before browser tests because FFmpeg was missing on the runner. RC4 explicitly installs and probes FFmpeg, checks exported video stream metadata, checks form labels/navigation targets, and verifies package bytes against the exact Git tree. Qualification of this candidate remains subject to its own CI results.
 
 RC4 successfully generated its video fixture and passed the unpacked Chromium extension smoke test, but seven browser checks failed (26 passed, 12 skipped). RC5 addresses missing slider label association, narrow-screen reflow and drawable video-frame readiness. Check RC5's exact commit for qualification.
+
+RC5 completed all automated gates: 75 Node tests, 33 browser tests passed, 12 scoped skips, and exact archive verification (57 source and 8 extension files). [RC5 evidence](https://github.com/ManeeshNandan/ChromaBridge/actions/runs/47681917629). RC6 adds release-marker and asset-type checks on service worker installation, a simulated upgrade regression and a deployment byte verifier. Check RC6's own CI results; live deployment and manual acceptance are not yet verified.
 
 ## Run locally
 

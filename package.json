@@ -1,13 +1,14 @@
 {
   "name": "chromabridge",
-  "version": "1.0.0-rc.5",
+  "version": "1.0.0-rc.6",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check src/app.mjs && node --check src/color.mjs && node --check src/image.mjs && node --check sw.js && node --check src/profile.mjs && node --check src/profile-ui.mjs && node --check src/camera.mjs && node --check src/camera-ui.mjs && node --check src/chart.mjs && node --check src/chart-ui.mjs && node --check src/document.mjs && node --check src/document-ui.mjs && node --check src/video.mjs && node --check src/video-ui.mjs && node --check src/games.mjs && node --check src/games-ui.mjs && node --check src/sdk.mjs && node --check src/developer-ui.mjs && node --check bin/chromabridge.mjs && node --check extension/popup.mjs && node --check extension/scan.mjs && node --check playwright.config.mjs && node --check tests/browser/server.mjs && node --check tests/browser/studio.spec.mjs && node --check tests/browser/media-extension.spec.mjs",
+    "check": "node --check src/app.mjs && node --check src/color.mjs && node --check src/image.mjs && node --check sw.js && node --check src/profile.mjs && node --check src/profile-ui.mjs && node --check src/camera.mjs && node --check src/camera-ui.mjs && node --check src/chart.mjs && node --check src/chart-ui.mjs && node --check src/document.mjs && node --check src/document-ui.mjs && node --check src/video.mjs && node --check src/video-ui.mjs && node --check src/games.mjs && node --check src/games-ui.mjs && node --check src/sdk.mjs && node --check src/developer-ui.mjs && node --check bin/chromabridge.mjs && node --check extension/popup.mjs && node --check extension/scan.mjs && node --check playwright.config.mjs && node --check tests/browser/server.mjs && node --check tests/browser/studio.spec.mjs && node --check tests/browser/media-extension.spec.mjs && node --check tests/browser/upgrade.spec.mjs && node --check scripts/verify-deployment.mjs",
     "audit": "node bin/chromabridge.mjs",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "verify:deployment": "node scripts/verify-deployment.mjs"
   },
   "license": "GPL-3.0-only"
 }

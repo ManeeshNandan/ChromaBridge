@@ -1,12 +1,24 @@
 // A versioned app shell: do not mix network modules with an older cached HTML shell.
-const VERSION='1.0.0-rc.5';
+const VERSION='1.0.0-rc.6';
 const PREFIX='chromabridge:'+self.registration.scope+':';
 const CACHE=PREFIX+VERSION;
 const ASSETS=['./','./index.html','./style.css','./src/app.mjs','./src/color.mjs','./src/image.mjs','./src/profile.mjs','./src/profile-ui.mjs','./src/camera.mjs','./src/camera-ui.mjs','./src/chart.mjs','./src/chart-ui.mjs','./src/document.mjs','./src/document-ui.mjs','./src/video.mjs','./src/video-ui.mjs','./src/games.mjs','./src/games-ui.mjs','./src/sdk.mjs','./src/developer-ui.mjs','./manifest.webmanifest','./icon.svg'];
 const allowed=new Set(ASSETS.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
- try{await cache.addAll([...allowed].map(url=>new Request(url,{cache:'reload'})))}
+ try{
+  await cache.addAll([...allowed].map(url=>new Request(url,{cache:'reload'})));
+  // Reject stale or fallback HTML during a rolling publication. Never activate a partial shell.
+  const root=await cache.match(new URL('./',self.registration.scope).href);
+  const index=await cache.match(new URL('./index.html',self.registration.scope).href);
+  const rootText=await root.text(),indexText=await index.text();
+  if(rootText!==indexText||!rootText.includes('<meta name="chromabridge-release" content="'+VERSION+'">'))throw Error('App shell release mismatch');
+  for(const path of ASSETS.filter(x=>x.endsWith('.mjs')||x.endsWith('.css'))){
+   const response=await cache.match(new URL(path,self.registration.scope).href);
+   const type=response.headers.get('content-type')||'';
+   if(path.endsWith('.mjs')?!/^(?:text|application)\/(?:javascript|ecmascript)(?:;|$)/i.test(type):!/^text\/css(?:;|$)/i.test(type))throw Error('Invalid app asset type: '+path);
+  }
+ }
  catch(e){await caches.delete(CACHE);throw e}
 })()));
 // Deliberately do not skipWaiting: existing clients must close before a new shell takes control.

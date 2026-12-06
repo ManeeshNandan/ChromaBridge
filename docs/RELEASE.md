@@ -1,4 +1,4 @@
-# Release qualification — 1.0.0-rc.5
+# Release qualification — 1.0.0-rc.6
 
 This is a release candidate, not a stable or medical release. Unit and browser results must be checked for the exact candidate commit in GitHub Actions; no passing status is asserted by this document.
 
@@ -36,6 +36,12 @@ Run browser checks locally: `npm install --no-save --package-lock=false --ignore
 - Video can start playback before a drawable frame is available; transparent/empty frames cannot be silently analysed or exported. Retry frame acquisition and report unavailable frames.
 - Media regression exercises playback before frame analysis and verifies a full second of recording before stopping; retains ffprobe validation.
 - RC4 extension installation/popup test passed. RC5 still requires exact-commit browser and packaging results.
+
+## RC6 additions
+- RC5 passed all three CI jobs: 75 Node tests, 33 browser passes, 12 configured skips, 57 source and 8 extension files verified against Git. See [RC5 evidence](https://github.com/ManeeshNandan/ChromaBridge/actions/runs/47681917629).
+- Reject worker installation if root/index HTML differs, release marker mismatches or JS/CSS MIME types are incorrect. Failed updates retain the active worker; checks do not prove every fetched module belongs to one commit.
+- Chromium simulated old/bad/new shell upgrade tests cover rejected mixed releases, waiting state, saved profiles and offline restart. The old fixture derives from the current code, not an archived RC5 deployment.
+- Run `npm run verify:deployment -- https://maneeshnandan.github.io/ChromaBridge/` from an exact checkout to compare every served shell asset including the service worker to local bytes. A nonzero exit indicates missing or differing assets; no deployment is performed. Live deployment remains unverified.
 
 ## Outstanding release gates
 - Real iOS Safari and Android Chrome; physical cameras, permission cancellation and installed voices.
