@@ -2,7 +2,7 @@
 
 **Bridging the colour gap.**
 
-A privacy-first, open-source colour accessibility toolkit for the web. Version 0.2.0 is an early functional preview, not a clinically validated tool.
+A privacy-first, open-source colour accessibility toolkit for the web. Version 0.3.0 is an early functional preview, not a clinically validated tool.
 
 ## Features
 - Vision Studio: protanopia, deuteranopia, tritanopia and grayscale approximation; adjustable blend, live swatches.
@@ -10,6 +10,8 @@ A privacy-first, open-source colour accessibility toolkit for the web. Version 0
 - Contrast Studio: WCAG text contrast ratios and AA/AAA thresholds for opaque colours.
 - Palette Studio: Okabe–Ito-inspired palette with CSS and JSON export.
 - Camera Assistant: on-demand centre-pixel sampling and approximate colour names, on HTTPS or localhost.
+- Personal profiles: five built-in filter presets, up to 20 named local profiles, explicit apply/update/delete, optional startup restore and validated JSON import/export.
+- Colour differentiation practice: 12 optional odd-tile rounds with skip and session-only scores; no diagnosis, screening or inferred severity.
 - Offline app shell after successful service worker installation; no backend, accounts, analytics or external runtime libraries.
 
 ## Run locally
@@ -33,9 +35,13 @@ The full dichromacy matrices use linear sRGB and the numerical model of Machado,
 
 Enhancement is an experimental channel-redistribution heuristic, not a clinically validated correction. Red stripes mark source pixels meeting a simple channel threshold. Dominant colours use quantised RGB bins and bounded sampling, not object recognition. Confusion flags use RGB distance before and after simulation and are not perceptual thresholds or accessibility certification. Region analysis uses a square around the selected pixel, clipped to the preview. Export uses the downscaled preview, not full resolution.
 
+## Profile privacy and practice limitations
+
+Profiles contain filter settings and user-chosen names, stored in browser localStorage on the same origin. Export only if you want a portable copy; importing replaces the library after confirmation. Practice results are session-only, not used to select or infer a vision profile. Colours are uncalibrated examples and scores have no clinical significance.
+
 ## Roadmap
 
-Personalised profiles; accessible chart and document tools; video processing; educational screening; browser extension and developer SDK. Browser, device and user validation are pending.
+Advanced camera and voice assistant; accessible chart and document tools; video processing; educational screening; browser extension and developer SDK. Browser, device and user validation are pending.
 
 ## License
 
