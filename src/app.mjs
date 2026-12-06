@@ -34,10 +34,17 @@ function renderContrast(){const a=$('fg').value,b=$('bg').value,r=contrast(parse
 $('exportCss').addEventListener('click',()=>download(new Blob([':root {\n'+palette.map((c,i)=>'  --chroma-'+(i+1)+': '+c+';').join('\n')+'\n}\n'],{type:'text/css'}),'chromabridge-palette.css'));$('exportJson').addEventListener('click',()=>download(new Blob([JSON.stringify({colors:palette},null,2)],{type:'application/json'}),'chromabridge-palette.json'));
 renderVision();renderContrast();grid($('paletteGrid'),palette.map(parseHex));initProfiles({$,renderVision,scheduleImage,download});initPractice($);initCamera({$,describe,download,settings});initCharts({$,download,settings});initDocuments({$,download,settings});initVideo({$,download,settings});initGames({$,download});initDeveloper({$,download});const offlineStatus=$('offlineStatus');
 if('serviceWorker' in navigator&&window.isSecureContext){
- navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+ (async()=>{
+  const existing=await navigator.serviceWorker.getRegistration('./');
+  if(existing&&existing.scope===new URL('./',location.href).href){
+   if(navigator.onLine)existing.update().catch(()=>{});
+   return existing;
+  }
+  return navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+ })().then(reg=>{
   const refresh=()=>{offlineStatus.textContent=reg.waiting?'Update ready. Close all ChromaBridge tabs and reopen to switch versions.':navigator.serviceWorker.controller?'Offline app shell active.':'Preparing offline app shell.'};
   refresh();navigator.serviceWorker.addEventListener('controllerchange',refresh);
   const watch=worker=>worker?.addEventListener('statechange',refresh);
-  watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));
+  watch(reg.installing);reg.addEventListener('updatefound',()=>{refresh();watch(reg.installing)});
  }).catch(()=>{offlineStatus.textContent='Offline installation unavailable. Online tools remain available.'});
 }else offlineStatus.textContent='Offline installation requires a supported browser and HTTPS or localhost.';

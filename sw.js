@@ -1,5 +1,5 @@
 // A versioned app shell: do not mix network modules with an older cached HTML shell.
-const VERSION='1.0.0-rc.1';
+const VERSION='1.0.0-rc.2';
 const PREFIX='chromabridge:'+self.registration.scope+':';
 const CACHE=PREFIX+VERSION;
 const ASSETS=['./','./index.html','./style.css','./src/app.mjs','./src/color.mjs','./src/image.mjs','./src/profile.mjs','./src/profile-ui.mjs','./src/camera.mjs','./src/camera-ui.mjs','./src/chart.mjs','./src/chart-ui.mjs','./src/document.mjs','./src/document-ui.mjs','./src/video.mjs','./src/video-ui.mjs','./src/games.mjs','./src/games-ui.mjs','./src/sdk.mjs','./src/developer-ui.mjs','./manifest.webmanifest','./icon.svg'];
@@ -15,9 +15,12 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
  await self.clients.claim();
 })()));
 self.addEventListener('fetch',event=>{
- const req=event.request;if(req.method!=='GET'||!allowed.has(req.url))return;
+ const req=event.request;if(req.method!=='GET')return;
+ const url=new URL(req.url);let key=req.url;
+ if(req.mode==='navigate'&&url.origin===self.location.origin){url.search='';url.hash='';if(url.href===new URL('./',self.registration.scope).href||url.href===new URL('./index.html',self.registration.scope).href)key=url.href}
+ if(!allowed.has(key))return;
  event.respondWith((async()=>{
-  const cache=await caches.open(CACHE),hit=await cache.match(req.url);
+  const cache=await caches.open(CACHE),hit=await cache.match(key);
   // If the versioned shell was externally evicted, do not fetch a potentially incompatible version.
   return hit||new Response('ChromaBridge offline shell unavailable. Clear site cache and reload online.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
  })());

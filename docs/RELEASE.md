@@ -1,4 +1,4 @@
-# Release qualification — 1.0.0-rc.1
+# Release qualification — 1.0.0-rc.2
 
 This is a release candidate, not a stable or medical release. Unit and browser results must be checked for the exact candidate commit in GitHub Actions; no passing status is asserted by this document.
 
@@ -10,6 +10,11 @@ This is a release candidate, not a stable or medical release. Unit and browser r
 - Static checks for version consistency, cached module dependencies, unique HTML IDs and CSP.
 
 Run browser checks locally: `npm install --no-save --package-lock=false --ignore-scripts @playwright/test@1.65.2`, `npx playwright install chromium firefox webkit`, `npm run test:browser`. Test dependencies are not needed by the app itself.
+
+## RC2 additions
+- Exact byte transfer lookup and neutral processing copy-path equivalence checks.
+- Offline query-string navigation; existing worker registration can be reused offline.
+- Synthetic Chromium camera freeze/stop and late permission cancellation tests, denied permission tests across engines, and extension scanner DOM tests. These do not qualify physical cameras or actual extension installation.
 
 ## Outstanding release gates
 - Real iOS Safari and Android Chrome; physical cameras, permission cancellation and installed voices.

@@ -2,7 +2,7 @@
 
 **Bridging the colour gap.**
 
-A privacy-first, open-source colour accessibility toolkit for the web. Version 1.0.0-rc.1 is a release candidate, not a stable or clinically validated tool. See [release qualification](docs/RELEASE.md).
+A privacy-first, open-source colour accessibility toolkit for the web. Version 1.0.0-rc.2 is a release candidate, not a stable or clinically validated tool. See [release qualification](docs/RELEASE.md).
 
 ## Features
 - Vision Studio: protanopia, deuteranopia, tritanopia and grayscale approximation; adjustable blend, live swatches.
@@ -18,6 +18,10 @@ A privacy-first, open-source colour accessibility toolkit for the web. Version 1
 - Gaming Lab: colour matching, odd colour, hue ordering and non-colour symbol matching; three difficulty levels, optional timed rounds with pause, skip, participation achievements, bounded local history and JSON export, educational accessibility lessons.
 - Developer Studio: explicit design-token JSON and flat CSS audits, reusable source SDK, Node CLI, CI checks, JSON reports and an unpacked Chromium extension with visible-text sampling and local screenshot simulation. See [developer documentation](docs/SDK.md).
 - Versioned offline app shell after successful service worker installation; no backend, accounts, analytics or external runtime libraries.
+
+## Release status
+
+RC1 passed 70 Node tests and 13 browser tests (two configured offline skips). RC2 adds byte-exact pixel-processing optimisations, offline query navigation and synthetic camera and extension-scanner regression tests. RC2 qualification must be checked on its own commit. No physical-device qualification or stable tag is claimed.
 
 ## Run locally
 

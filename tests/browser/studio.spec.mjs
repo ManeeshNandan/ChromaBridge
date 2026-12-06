@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 test.beforeEach(async({page})=>{await page.goto('./');await expect(page.locator('#devStatus')).toContainText('passed')});
 test('all tools initialize under project path and CSP',async({page})=>{
- await expect(page.locator('header .version')).toContainText('1.0.0-rc.1');
+ await expect(page.locator('header .version')).toContainText('1.0.0-rc.2');
  await expect(page.locator('nav a')).toHaveCount(12);
  await expect(page.locator('#ratio')).toContainText(':1');
  await expect(page.locator('#chartPreview svg')).toBeVisible();
@@ -41,4 +41,50 @@ test('offline reload retains the installed shell',async({page,context,browserNam
  await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBe(true);
  await context.setOffline(true);
  try{await page.reload({waitUntil:'domcontentloaded'});await expect(page.locator('#devStatus')).toContainText('passed');await expect(page.locator('#offlineStatus')).toContainText('Offline app shell active')}finally{await context.setOffline(false)}
+});
+
+test('offline query-string navigation uses the same installed shell',async({page,context,browserName})=>{
+ test.skip(browserName!=='chromium','Offline gate is Chromium only.');
+ await page.evaluate(()=>navigator.serviceWorker.ready);await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBe(true);
+ await context.setOffline(true);
+ try{await page.goto('./?source=offline');await expect(page.locator('#devStatus')).toContainText('passed');await expect(page.locator('#offlineStatus')).toContainText('Offline app shell active')}finally{await context.setOffline(false)}
+});
+test('camera freeze and stop release synthetic camera tracks',async({page,browserName})=>{
+ test.skip(browserName!=='chromium','Synthetic capture-stream fixture is Chromium only.');
+ await page.evaluate(()=>{
+  const c=document.createElement('canvas');c.width=80;c.height=60;const x=c.getContext('2d');x.fillStyle='#ff0000';x.fillRect(0,0,80,60);
+  window.cbTestCanvas=c;window.cbTestStream=c.captureStream(10);
+  Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async()=>window.cbTestStream});
+  window.cbTestFrames=setInterval(()=>{x.fillRect(0,0,80,60)},100);
+ });
+ await page.locator('#startCamera').click();await expect(page.locator('#cameraStatus')).toContainText('Camera active');
+ await expect(page.locator('#cameraReading')).toContainText('original region average');await expect(page.locator('#freezeCamera')).toBeEnabled();
+ await page.locator('#freezeCamera').click();await expect(page.locator('#cameraStatus')).toContainText('Frame frozen');
+ expect(await page.evaluate(()=>window.cbTestStream.getTracks().every(t=>t.readyState==='ended'))).toBe(true);
+ await expect(page.locator('#cameraExport')).toBeEnabled();await page.locator('#stopCamera').click();
+ await expect(page.locator('#cameraStage')).toBeHidden();await page.evaluate(()=>clearInterval(window.cbTestFrames));
+});
+test('denied camera request leaves controls usable',async({page})=>{
+ await page.evaluate(()=>Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async()=>{throw new DOMException('Denied','NotAllowedError')}}));
+ await page.locator('#startCamera').click();await expect(page.locator('#cameraStatus')).toContainText('permission denied');await expect(page.locator('#startCamera')).toBeEnabled();await expect(page.locator('#cameraStage')).toBeHidden();
+});
+test('late camera permission result is discarded after stop',async({page,browserName})=>{
+ test.skip(browserName!=='chromium','Synthetic capture-stream fixture is Chromium only.');
+ await page.evaluate(()=>{
+  const c=document.createElement('canvas');c.width=c.height=16;c.getContext('2d').fillRect(0,0,16,16);window.cbPendingCanvas=c;window.cbPendingStream=c.captureStream();
+  Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:()=>new Promise(resolve=>{window.cbResolve=resolve})});
+ });
+ await page.locator('#startCamera').click();await expect(page.locator('#cameraStatus')).toContainText('Requesting');await page.locator('#stopCamera').click();
+ await page.evaluate(()=>window.cbResolve(window.cbPendingStream));
+ await expect.poll(()=>page.evaluate(()=>window.cbPendingStream.getTracks().every(t=>t.readyState==='ended'))).toBe(true);
+ await expect(page.locator('#cameraStatus')).toContainText('Camera is off');
+});
+test('extension scanner samples simple text without exporting text content',async({page})=>{
+ const r=await page.evaluate(async()=>{
+  const {scanPage}=await import('./extension/scan.mjs');
+  document.body.replaceChildren();
+  const p=document.createElement('p');p.textContent='PRIVATE TEST TEXT';p.style.cssText='color:#777;background-color:#fff;';document.body.append(p);
+  return scanPage();
+ });
+ expect(r.samples.some(s=>s.element==='p')).toBe(true);expect(JSON.stringify(r)).not.toContain('PRIVATE TEST TEXT');
 });

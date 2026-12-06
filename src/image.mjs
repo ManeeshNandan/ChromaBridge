@@ -17,9 +17,13 @@ function imageEngine(simulate){
   if(!Number.isInteger(width)||width<1||data.length%4||data.length/4%width)throw Error('Invalid pixel dimensions');
   const {mode='normal',strength=1,operation='simulate',pattern=false}=options;
   const out=new Uint8ClampedArray(data);
+  const neutral=(options.brightness??0)===0&&(options.contrast??0)===0&&(options.saturation??0)===0;
+  // Identity cases keep the copy contract, including transparent pixels.
+  if(neutral&&!pattern&&(operation==='adjust'||(operation==='simulate'&&((mode==='normal'&&Number.isFinite(strength)&&strength>=0&&strength<=1)||(strength===0&&['normal','protan','deutan','tritan','mono'].includes(mode))))||(operation==='enhance'&&(mode==='normal'||mode==='mono'||strength===0))))return out;
   for(let i=0;i<data.length;i+=4){
    if(!data[i+3])continue;
-   const rgb=adjust([data[i],data[i+1],data[i+2]],options);
+   const original=[data[i],data[i+1],data[i+2]];
+   const rgb=neutral?original:adjust(original,options);
    let result=operation==='enhance'?enhance(rgb,mode,strength):operation==='adjust'?rgb:simulate(rgb,mode,strength);
    // Optional diagonal stripes on red-dominant source pixels, independent of perceived hue.
    const p=i/4,x=p%width,y=Math.floor(p/width);

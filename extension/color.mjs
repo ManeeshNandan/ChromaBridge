@@ -9,7 +9,9 @@ export const matrices = Object.freeze({
 });
 export function parseHex(hex){if(!/^#[0-9a-f]{6}$/i.test(hex)) throw new Error('Expected #RRGGBB');return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))}
 export const hexOf=rgb=>'#'+rgb.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
-export const linear=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};
+const linearExact=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};
+const linearBytes=Float64Array.from({length:256},(_,i)=>linearExact(i));
+export const linear=v=>Number.isInteger(v)&&v>=0&&v<=255?linearBytes[v]:linearExact(v);
 export const srgb=v=>{v=Math.max(0,Math.min(1,v));return Math.round(255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055))};
 export function simulate(rgb,mode='normal',strength=1){if(!Object.hasOwn(matrices,mode)||!Number.isFinite(strength)||strength<0||strength>1)throw new Error('Invalid simulation parameters');const a=rgb.map(linear),m=matrices[mode];return a.map((v,i)=>srgb(v*(1-strength)+strength*(m[i*3]*a[0]+m[i*3+1]*a[1]+m[i*3+2]*a[2])))}
 export function luminance(rgb){const [r,g,b]=rgb.map(linear);return .2126*r+.7152*g+.0722*b}

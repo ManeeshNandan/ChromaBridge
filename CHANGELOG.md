@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.2
+- Byte-exact linear RGB lookup and neutral pixel-processing fast path.
+- Offline query navigation and existing registration reuse.
+- Synthetic camera lifecycle and permission regressions; extension scanner DOM coverage.
+- Additional equivalence tests and updated release checklist.
+
 ## 1.0.0-rc.1
 - Versioned, scope-isolated offline shell and update status; avoid mixed cached/network module versions.
 - Restrictive application content security policy and paused-game guards; accessible symbol target.

@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {linear,simulate,matrices,srgb} from '../src/color.mjs';
+import {processPixels} from '../src/image.mjs';
+const exact=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};
+test('byte transfer lookup is exactly equivalent to scalar math',()=>{for(let i=0;i<256;i++)assert.equal(linear(i),exact(i));for(const x of [-1,0.5,127.1,256])assert.equal(linear(x),exact(x))});
+test('simulation reference equivalence across modes and strengths',()=>{for(const mode of Object.keys(matrices))for(const strength of [0,.25,.5,.75,1])for(let i=0;i<256;i+=7){const rgb=[i,(i*37)%256,(i*91)%256],a=rgb.map(exact),m=matrices[mode];const expected=a.map((v,j)=>srgb(v*(1-strength)+strength*(m[j*3]*a[0]+m[j*3+1]*a[1]+m[j*3+2]*a[2])));assert.deepEqual(simulate(rgb,mode,strength),expected)}});
+test('identity processing returns an independent byte-exact copy',()=>{const data=new Uint8ClampedArray([255,0,1,0,17,89,140,255,30,40,50,128]);for(const o of [{operation:'adjust'},{mode:'normal'},{mode:'protan',strength:0},{operation:'enhance',mode:'mono'}]){const r=processPixels(data,3,o);assert.deepEqual(r,data);assert.notEqual(r,data)}assert.throws(()=>processPixels(data,3,{mode:'normal',strength:2}));assert.notDeepEqual(processPixels(data,3,{mode:'normal',brightness:10}),data)});
+test('pattern and simulation paths retain alpha',()=>{const a=new Uint8ClampedArray([250,0,0,255,1,2,3,0]);const b=processPixels(a,2,{mode:'normal',pattern:true});assert.notDeepEqual(b.slice(0,3),a.slice(0,3));assert.equal(b[3],255);assert.deepEqual(b.slice(4),a.slice(4));assert.deepEqual(processPixels(a,2,{mode:'deutan'}).slice(0,3),new Uint8ClampedArray(simulate([250,0,0],'deutan')))});
