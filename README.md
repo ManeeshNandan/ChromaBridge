@@ -2,7 +2,7 @@
 
 **Bridging the colour gap.**
 
-A privacy-first, open-source colour accessibility toolkit for the web. Version 0.9.0 is an early functional preview, not a clinically validated tool.
+A privacy-first, open-source colour accessibility toolkit for the web. Version 1.0.0-rc.1 is a release candidate, not a stable or clinically validated tool. See [release qualification](docs/RELEASE.md).
 
 ## Features
 - Vision Studio: protanopia, deuteranopia, tritanopia and grayscale approximation; adjustable blend, live swatches.
@@ -17,7 +17,7 @@ A privacy-first, open-source colour accessibility toolkit for the web. Version 0
 - Video Studio: local video playback and seeking, live simulation, experimental enhancement, manual controls and pattern overlays, original-frame colour inventory, PNG snapshots and optional silent processed clip recording.
 - Gaming Lab: colour matching, odd colour, hue ordering and non-colour symbol matching; three difficulty levels, optional timed rounds with pause, skip, participation achievements, bounded local history and JSON export, educational accessibility lessons.
 - Developer Studio: explicit design-token JSON and flat CSS audits, reusable source SDK, Node CLI, CI checks, JSON reports and an unpacked Chromium extension with visible-text sampling and local screenshot simulation. See [developer documentation](docs/SDK.md).
-- Offline app shell after successful service worker installation; no backend, accounts, analytics or external runtime libraries.
+- Versioned offline app shell after successful service worker installation; no backend, accounts, analytics or external runtime libraries.
 
 ## Run locally
 
@@ -70,7 +70,7 @@ Static audits check explicitly declared opaque colour pairs only; CSS cascade, n
 
 ## Roadmap
 
-Direct PDF support, expanded video capabilities and release qualification. Browser, device and user validation are pending.
+Direct PDF support and expanded video capabilities remain future work. Stable release requires the gates in [release qualification](docs/RELEASE.md), including browser, device, extension, security and user validation.
 
 ## License
 

@@ -1,0 +1,44 @@
+import {test,expect} from '@playwright/test';
+test.beforeEach(async({page})=>{await page.goto('./');await expect(page.locator('#devStatus')).toContainText('passed')});
+test('all tools initialize under project path and CSP',async({page})=>{
+ await expect(page.locator('header .version')).toContainText('1.0.0-rc.1');
+ await expect(page.locator('nav a')).toHaveCount(12);
+ await expect(page.locator('#ratio')).toContainText(':1');
+ await expect(page.locator('#chartPreview svg')).toBeVisible();
+ await expect(page.locator('#gameStats')).toContainText('0 completed sessions');
+ await expect(page.locator('#originalInfo')).toContainText('RGB');
+ await expect(page.locator('#cameraStatus')).toContainText('Camera is off');
+ await expect(page.locator('#videoStatus')).toContainText('Choose a video');
+});
+test('image load, simulation, region analysis and PNG download',async({page})=>{
+ const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=8;c.height=8;const x=c.getContext('2d');x.fillStyle='#ff0000';x.fillRect(0,0,8,8);return c.toDataURL().split(',')[1]});
+ await page.locator('#file').setInputFiles({name:'red.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+ await expect(page.locator('#imageStatus')).toContainText('Image ready');
+ await page.locator('#mode').selectOption('protan');await page.locator('#samplePixel').click();
+ await expect(page.locator('#pixelInfo')).toContainText('#ff0000');
+ await page.locator('#analyseAll').click();await expect(page.locator('#dominantGrid')).toContainText('#ff0000');
+ const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#exportImage').click()]);expect(d.suggestedFilename()).toBe('chromabridge-processed.png');
+});
+test('profile persistence, symbol game and token audit',async({page})=>{
+ await page.locator('#preset').selectOption('contrast');await page.locator('#applyPreset').click();await page.locator('#profileName').fill('Reading');await page.locator('#saveProfile').click();
+ await expect(page.locator('#profileStatus')).toContainText('saved');await page.locator('#autoApply').check();await page.reload();await expect(page.locator('#imageContrast')).toHaveValue('30');
+ await page.locator('#gameMode').selectOption('pattern');await page.locator('#gameStart').click();
+ for(let i=0;i<8;i++){await expect(page.locator('#gameRound')).toContainText('Round '+(i+1));const target=await page.locator('#gameTarget [role=img]').getAttribute('aria-label');await page.locator('#gameChoices').getByRole('button',{name:target,exact:true}).click()}
+ await expect(page.locator('#gameStats')).toContainText('8 correct of 8');
+ await page.locator('#devInput').fill(JSON.stringify([{name:'bad',foreground:'#fff',background:'#fff'}]));await page.locator('#devRun').click();await expect(page.locator('#devStatus')).toContainText('1 failed');
+});
+test('chart and restricted SVG import, malicious SVG rejection',async({page})=>{
+ await page.locator('#chartData').fill('label,value\nA,3\nB,2');await page.locator('#chartLoad').click();await page.locator('#chartType').selectOption('donut');await expect(page.locator('#chartPreview svg')).toBeVisible();await expect(page.locator('#chartTableBody tr')).toHaveCount(2);
+ await page.locator('#docExample').click();await expect(page.locator('#docStatus')).toContainText('Document ready');
+ await expect(page.locator('#docOriginal')).toBeVisible();
+ await page.locator('#docFile').setInputFiles({name:'bad.svg',mimeType:'image/svg+xml',buffer:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><script>alert(1)</script></svg>')});
+ await expect(page.locator('#docStatus')).toContainText('Import rejected');
+ await expect(page.locator('#docPreview')).toBeVisible();
+});
+test('offline reload retains the installed shell',async({page,context,browserName})=>{
+ test.skip(browserName!=='chromium','Offline release gate is currently Chromium only.');
+ await page.evaluate(()=>navigator.serviceWorker.ready);
+ await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBe(true);
+ await context.setOffline(true);
+ try{await page.reload({waitUntil:'domcontentloaded'});await expect(page.locator('#devStatus')).toContainText('passed');await expect(page.locator('#offlineStatus')).toContainText('Offline app shell active')}finally{await context.setOffline(false)}
+});

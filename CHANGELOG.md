@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.1
+- Versioned, scope-isolated offline shell and update status; avoid mixed cached/network module versions.
+- Restrictive application content security policy and paused-game guards; accessible symbol target.
+- Cross-browser Playwright smoke and workflow tests, Chromium offline test, release consistency checks.
+- Release qualification checklist and security policy. Stable acceptance remains pending.
+
 ## 0.9.0
 - Reusable source SDK, explicit token and flat CSS contrast audits, local Developer Studio and JSON reports.
 - Node CLI with strict failure and incomplete-coverage exit codes; examples and CI gates.
