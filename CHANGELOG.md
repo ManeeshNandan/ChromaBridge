@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+- Reusable source SDK, explicit token and flat CSS contrast audits, local Developer Studio and JSON reports.
+- Node CLI with strict failure and incomplete-coverage exit codes; examples and CI gates.
+- Unpacked Chromium extension with user-triggered visible-text contrast sampling and local screenshot simulation.
+- Developer documentation, nine additional automated tests and updated offline assets.
+
 ## 0.8.0
 - Four educational games: colour match, odd colour, hue arrangement and symbol match.
 - Three difficulty levels, optional timed rounds with pause, skip and session summaries.

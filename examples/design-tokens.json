@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Body",
+    "foreground": "#172337",
+    "background": "#ffffff",
+    "minimum": 4.5
+  },
+  {
+    "name": "Button",
+    "foreground": "#ffffff",
+    "background": "#101b30",
+    "minimum": 4.5
+  }
+]

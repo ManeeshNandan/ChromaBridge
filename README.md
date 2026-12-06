@@ -2,7 +2,7 @@
 
 **Bridging the colour gap.**
 
-A privacy-first, open-source colour accessibility toolkit for the web. Version 0.8.0 is an early functional preview, not a clinically validated tool.
+A privacy-first, open-source colour accessibility toolkit for the web. Version 0.9.0 is an early functional preview, not a clinically validated tool.
 
 ## Features
 - Vision Studio: protanopia, deuteranopia, tritanopia and grayscale approximation; adjustable blend, live swatches.
@@ -16,6 +16,7 @@ A privacy-first, open-source colour accessibility toolkit for the web. Version 0
 - Document Studio: restricted static SVG import, solid-paint inventory, assumed-background text contrast, heuristic confusion checks, simulation and experimental recolouring, original/processed preview, SVG/PNG and JSON report export.
 - Video Studio: local video playback and seeking, live simulation, experimental enhancement, manual controls and pattern overlays, original-frame colour inventory, PNG snapshots and optional silent processed clip recording.
 - Gaming Lab: colour matching, odd colour, hue ordering and non-colour symbol matching; three difficulty levels, optional timed rounds with pause, skip, participation achievements, bounded local history and JSON export, educational accessibility lessons.
+- Developer Studio: explicit design-token JSON and flat CSS audits, reusable source SDK, Node CLI, CI checks, JSON reports and an unpacked Chromium extension with visible-text sampling and local screenshot simulation. See [developer documentation](docs/SDK.md).
 - Offline app shell after successful service worker installation; no backend, accounts, analytics or external runtime libraries.
 
 ## Run locally
@@ -63,9 +64,13 @@ Inputs up to 100 MiB, 10 minutes and bounded decoded dimensions; browser-support
 
 Games are educational entertainment, not screening, treatment or diagnostic tools. Colour games rely on visual discrimination, while symbol matching includes explicit symbol names. Hue ordering uses two anchors and avoids wraparound. Timed mode is optional and can be paused; hiding the page pauses timed play. Only completed eight-round sessions are saved, up to 100 records in browser storage, with clear and export controls. Achievements reward participation; scores have no clinical interpretation and do not modify profiles. Browser interaction and assistive-technology validation are pending.
 
+## Developer toolkit limitations
+
+Static audits check explicitly declared opaque colour pairs only; CSS cascade, nested rules, complex paint, layout and semantics are not resolved. Skipped coverage is reported and the CLI returns nonzero for failed or incomplete audits. The Chrome/Edge Manifest V3 extension uses activeTab and scripting permissions only, runs on explicit user actions, samples bounded visible direct-text elements with simple opaque backgrounds and simulates a downscaled screenshot in its popup. No full-page live filter, store publication or browser runtime qualification. SDK is source-based, not published to npm. See [developer documentation](docs/SDK.md).
+
 ## Roadmap
 
-Direct PDF support; browser extension and developer SDK. Browser, device and user validation are pending.
+Direct PDF support, expanded video capabilities and release qualification. Browser, device and user validation are pending.
 
 ## License
 
