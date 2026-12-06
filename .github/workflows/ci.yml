@@ -11,6 +11,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm run check
+      - run: npm run integrity:check
       - run: npm test
       - run: npm run audit -- examples/design-tokens.json
       - run: npm run audit -- examples/contrast.css
@@ -61,5 +62,5 @@ jobs:
         run: git rev-parse HEAD > dist/SOURCE_COMMIT.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: ChromaBridge-rc6-packages
+          name: ChromaBridge-rc7-packages
           path: dist/

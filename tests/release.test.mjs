@@ -7,3 +7,11 @@ test('HTML has unique IDs and restricted CSP',()=>{const ids=[...html.matchAll(/
 test('extension display version agrees with the application candidate',()=>{const ext=JSON.parse(readFileSync('extension/manifest.json','utf8'));assert.equal(ext.version_name,pkg.version);assert.equal(ext.version,pkg.version.split('-')[0])});
 
 test('HTML carries exact worker release marker',()=>{assert.ok(html.includes('<meta name="chromabridge-release" content="'+pkg.version+'">'))});
+
+test('embedded app shell integrity matches all exact assets',async()=>{
+ const {createHash}=await import('node:crypto');
+ const assets=[...sw.match(/const ASSETS=(\[[^\]]+\]);/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);
+ const hashes=JSON.parse(sw.match(/const INTEGRITY=(\{[^\n]+\});/)[1]);
+ assert.deepEqual(Object.keys(hashes).sort(),assets.slice().sort());
+ for(const path of assets)assert.equal(hashes[path],createHash('sha256').update(readFileSync(path==='./'?'index.html':path)).digest('hex'),path);
+});

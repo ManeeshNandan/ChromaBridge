@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 const root=process.cwd(),prefix='/ChromaBridge/',upgradePrefix=prefix+'upgrade-fixture/';
@@ -9,15 +10,23 @@ http.createServer(async(req,res)=>{
  const isUpgrade=path.startsWith(upgradePrefix);
  if(isUpgrade&&path===upgradePrefix+'__release'&&req.method==='POST'){
   let body='';for await(const chunk of req){body+=chunk;if(body.length>16)throw Error()}
-  if(!['old','bad','next'].includes(body))throw Error();fixture=body;res.writeHead(204);res.end();return;
+  if(!['old','bad','tampered','next'].includes(body))throw Error();fixture=body;res.writeHead(204);res.end();return;
  }
  const name=path.slice(isUpgrade?upgradePrefix.length:prefix.length)||'index.html';
  if(!/^(?:index\.html|style\.css|sw\.js|icon\.svg|manifest\.webmanifest|src\/[a-z-]+\.mjs|extension\/scan\.mjs)$/.test(name))throw Error();
  let data=await readFile(resolve(root,name));
  if(isUpgrade&&(name==='sw.js'||name==='index.html')){
-  const version=fixture==='old'?'1.0.0-rc.5-fixture':fixture==='bad'&&name==='sw.js'?'1.0.0-rc.6-bad-fixture':'1.0.0-rc.6';
-  data=Buffer.from(data.toString('utf8').replaceAll('1.0.0-rc.6',version));
+  const version=fixture==='old'?'1.0.0-rc.6-fixture':fixture==='bad'&&name==='sw.js'?'1.0.0-rc.7-bad-fixture':fixture==='tampered'?'1.0.0-rc.7-tampered-fixture':'1.0.0-rc.7';
+  let content=data.toString('utf8').replaceAll('1.0.0-rc.7',version);
+  if(name==='sw.js'){
+   const htmlVersion=fixture==='bad'?'1.0.0-rc.7':version;
+   const html=(await readFile(resolve(root,'index.html'),'utf8')).replaceAll('1.0.0-rc.7',htmlVersion);
+   const digest=createHash('sha256').update(html).digest('hex');
+   content=content.replace(/const INTEGRITY=(\{[^\n]+\});/,(_,raw)=>{const h=JSON.parse(raw);h['./']=h['./index.html']=digest;return 'const INTEGRITY='+JSON.stringify(h)+';'});
+  }
+  data=Buffer.from(content);
  }
+ if(isUpgrade&&fixture==='tampered'&&name==='style.css')data=Buffer.concat([data,Buffer.from('\n/* deliberately stale fixture */\n')]);
  res.writeHead(200,{'Content-Type':mime[extname(name)],'Cache-Control':'no-store'});res.end(data);
  }catch{res.writeHead(404);res.end('Not found')}
 }).listen(4173,'127.0.0.1');

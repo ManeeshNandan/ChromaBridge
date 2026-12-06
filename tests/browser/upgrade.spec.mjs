@@ -3,25 +3,27 @@ test('worker rejects mismatched release then upgrades without losing local profi
  test.skip(browserName!=='chromium','Service worker upgrade qualification is Chromium only.');
  const base='http://127.0.0.1:4173/ChromaBridge/upgrade-fixture/';
  const release=async state=>{const r=await context.request.post(base+'__release',{data:state,headers:{'content-type':'text/plain'}});expect(r.status()).toBe(204)};
- await release('old');await page.goto(base);await expect(page.locator('header .version')).toContainText('rc.5-fixture');
+ await release('old');await page.goto(base);await expect(page.locator('header .version')).toContainText('rc.6-fixture');
  await page.evaluate(()=>navigator.serviceWorker.ready);await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBe(true);
  await page.locator('#profileName').fill('Upgrade test');await page.locator('#saveProfile').click();await expect(page.locator('#profileStatus')).toContainText('saved');
- await release('bad');
- const failed=await page.evaluate(async()=>{
+ const rejectUpdate=async()=>page.evaluate(async()=>{
   const r=await navigator.serviceWorker.getRegistration();
   const state=new Promise(resolve=>{const handler=()=>{const w=r.installing;if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='redundant'||w.state==='installed')resolve(w.state)})};r.addEventListener('updatefound',handler,{once:true});});
   await r.update();return state;
  });
- expect(failed).toBe('redundant');
- await page.reload();await expect(page.locator('header .version')).toContainText('rc.5-fixture');
- expect(await page.evaluate(()=>caches.keys().then(keys=>keys.some(k=>k.endsWith('rc.6-bad-fixture'))))).toBe(false);
+ await release('bad');expect(await rejectUpdate()).toBe('redundant');
+ await page.reload();await expect(page.locator('header .version')).toContainText('rc.6-fixture');
+ expect(await page.evaluate(()=>caches.keys().then(keys=>keys.some(k=>k.endsWith('rc.7-bad-fixture'))))).toBe(false);
+ await release('tampered');expect(await rejectUpdate()).toBe('redundant');
+ expect(await page.evaluate(()=>caches.keys().then(keys=>keys.some(k=>k.endsWith('rc.7-tampered-fixture'))))).toBe(false);
+ await page.reload();await expect(page.locator('header .version')).toContainText('rc.6-fixture');
  await release('next');await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()});
  await expect(page.locator('#offlineStatus')).toContainText('Update ready');
- await page.reload();await expect(page.locator('header .version')).toContainText('rc.5-fixture');
+ await page.reload();await expect(page.locator('header .version')).toContainText('rc.6-fixture');
  await page.close();
  const fresh=await context.newPage();
  try{
-  await expect.poll(async()=>{await fresh.goto(base);return fresh.locator('header .version').textContent()},{timeout:15000}).toContain('rc.6 ·');
+  await expect.poll(async()=>{await fresh.goto(base);return fresh.locator('header .version').textContent()},{timeout:15000}).toContain('rc.7 ·');
   await expect(fresh.locator('#savedProfile')).toContainText('Upgrade test');
   await expect.poll(()=>fresh.evaluate(()=>!!navigator.serviceWorker.controller)).toBe(true);
   await context.setOffline(true);await fresh.reload();await expect(fresh.locator('#devStatus')).toContainText('passed');

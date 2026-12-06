@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.7
+- Verify SHA-256 digests of all offline shell responses before activation.
+- Add reproducible digest generation and exact-source CI checks.
+- Extend simulated upgrade qualification with same-MIME tampered asset rejection.
+- Record passing RC6 qualification evidence.
+
 ## 1.0.0-rc.6
 - Require release-marked matching HTML and correct JS/CSS MIME types before worker activation.
 - Add simulated worker upgrade and rejected-release regression with profile preservation.

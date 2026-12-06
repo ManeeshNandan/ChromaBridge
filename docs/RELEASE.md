@@ -1,4 +1,4 @@
-# Release qualification — 1.0.0-rc.6
+# Release qualification — 1.0.0-rc.7
 
 This is a release candidate, not a stable or medical release. Unit and browser results must be checked for the exact candidate commit in GitHub Actions; no passing status is asserted by this document.
 
@@ -42,6 +42,12 @@ Run browser checks locally: `npm install --no-save --package-lock=false --ignore
 - Reject worker installation if root/index HTML differs, release marker mismatches or JS/CSS MIME types are incorrect. Failed updates retain the active worker; checks do not prove every fetched module belongs to one commit.
 - Chromium simulated old/bad/new shell upgrade tests cover rejected mixed releases, waiting state, saved profiles and offline restart. The old fixture derives from the current code, not an archived RC5 deployment.
 - Run `npm run verify:deployment -- https://maneeshnandan.github.io/ChromaBridge/` from an exact checkout to compare every served shell asset including the service worker to local bytes. A nonzero exit indicates missing or differing assets; no deployment is performed. Live deployment remains unverified.
+
+## RC7 additions
+- RC6 passed all three CI jobs: 79 Node tests, 34 browser passes, 14 scoped skips. [Evidence](https://github.com/ManeeshNandan/ChromaBridge/actions/runs/47682257852).
+- Every cached shell response is checked against an embedded SHA-256 digest before installation succeeds. This detects mixed releases or corrupted responses, not a malicious origin that replaces the worker and digests together.
+- `npm run integrity:generate` regenerates the table from exact local bytes; `npm run integrity:check` and a Node test verify it. Bump the version whenever changing published shell bytes.
+- Simulated upgrade rejects a same-MIME modified stylesheet while retaining the active cache and local profiles. Live deployment byte verification and physical-device acceptance remain outstanding.
 
 ## Outstanding release gates
 - Real iOS Safari and Android Chrome; physical cameras, permission cancellation and installed voices.
