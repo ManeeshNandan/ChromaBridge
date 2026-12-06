@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+- Local Video Studio with playback, seeking and original/processed previews.
+- Live simulation, experimental enhancement, manual adjustments and pattern overlay.
+- Frame colour inventory and PNG snapshot export.
+- Optional browser-supported silent clip recording with duration and memory limits.
+- Six video engine tests and updated offline assets.
+
 ## 0.6.0
 - Restricted static SVG document import, validation and safe reconstruction.
 - Paint inventory, assumed-background text contrast and heuristic confusion audit.

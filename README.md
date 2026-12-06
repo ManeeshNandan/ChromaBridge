@@ -2,7 +2,7 @@
 
 **Bridging the colour gap.**
 
-A privacy-first, open-source colour accessibility toolkit for the web. Version 0.6.0 is an early functional preview, not a clinically validated tool.
+A privacy-first, open-source colour accessibility toolkit for the web. Version 0.7.0 is an early functional preview, not a clinically validated tool.
 
 ## Features
 - Vision Studio: protanopia, deuteranopia, tritanopia and grayscale approximation; adjustable blend, live swatches.
@@ -14,6 +14,7 @@ A privacy-first, open-source colour accessibility toolkit for the web. Version 0
 - Colour differentiation practice: 12 optional odd-tile rounds with skip and session-only scores; no diagnosis, screening or inferred severity.
 - Chart Studio: local CSV/JSON import (1–12 unique categories), bar/line/pie/donut charts, three palettes, simulation, patterns, value labels, semantic data table, approximate colour-pair audit and palette suggestion, SVG and 2× PNG export.
 - Document Studio: restricted static SVG import, solid-paint inventory, assumed-background text contrast, heuristic confusion checks, simulation and experimental recolouring, original/processed preview, SVG/PNG and JSON report export.
+- Video Studio: local video playback and seeking, live simulation, experimental enhancement, manual controls and pattern overlays, original-frame colour inventory, PNG snapshots and optional silent processed clip recording.
 - Offline app shell after successful service worker installation; no backend, accounts, analytics or external runtime libraries.
 
 ## Run locally
@@ -53,9 +54,13 @@ Single-series data only; CSV header is `label,value`, JSON is an array of `{labe
 
 This release accepts a restricted static SVG subset only: basic shapes, groups, text, solid paints and numeric geometry. Imports are limited to 256 KB, 1,500 elements and depth 24. Active content, external references, CSS, gradients, transforms, unsupported namespaces/attributes, DTDs and processing instructions are rejected; output is rebuilt from validated elements and escaped text and displayed as an image rather than injected as markup. This is not a general SVG sanitizer. Document previews and PNGs have a maximum 1,200-pixel longest edge. Paint counts are element uses, not area; contrast assumes the explicitly selected background, not rendered overlap. The normal-text 4.5:1 threshold is a guide only. Direct PDF import, PDF accessibility structure and PDF export are not implemented; use locally rasterized page screenshots in Image Studio. No clinical or accessibility certification is claimed.
 
+## Video limitations
+
+Inputs up to 100 MiB, 10 minutes and bounded decoded dimensions; browser-supported codecs only. The original preview is muted. Processed preview is downscaled to a maximum 480-pixel longest edge at approximately 10 fps, subject to device performance. Recording requires canvas captureStream and MediaRecorder with a supported WebM or MP4 encoder; it captures the processed preview in real time, without audio, and stops at 60 seconds or the source end. A 32 MiB output buffer limit discards oversized recordings. Hiding or clearing the page cancels recording; no full-resolution transcoding, audio preservation, subtitle processing or guaranteed codec compatibility. Enhancement is experimental and not guaranteed to improve accessibility.
+
 ## Roadmap
 
-Direct PDF support; video processing; educational screening; browser extension and developer SDK. Browser, device and user validation are pending.
+Direct PDF support; expanded educational vision exercises and games; browser extension and developer SDK. Browser, device and user validation are pending.
 
 ## License
 

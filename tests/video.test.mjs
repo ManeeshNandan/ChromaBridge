@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {limits,validateFile,validateMetadata,clampSeek,pickMime,extension,recordingLimit} from '../src/video.mjs';
+test('file size and type limits',()=>{assert.doesNotThrow(()=>validateFile({size:100,type:'video/mp4',name:'clip.mp4'}));assert.doesNotThrow(()=>validateFile({size:1,type:'',name:'clip.MOV'}));for(const f of [{size:0,type:'video/mp4',name:'a.mp4'},{size:limits.inputBytes+1,type:'video/mp4',name:'a.mp4'},{size:1,type:'text/html',name:'a.mp4'},{size:1,type:'video/mp4',name:'a.html'}])assert.throws(()=>validateFile(f))});
+test('preview sizing and aspect ratio',()=>{assert.deepEqual(validateMetadata(1920,1080,10),{width:480,height:270});assert.deepEqual(validateMetadata(100,200,1),{width:100,height:200});assert.deepEqual(validateMetadata(1080,1920,600),{width:270,height:480})});
+test('rejects invalid and oversized metadata',()=>{for(const args of [[0,1,10],[9000,1,1],[8192,8192,1],[10,10,Infinity],[10,10,601],[10,10,0]])assert.throws(()=>validateMetadata(...args))});
+test('seek clamps and rejects invalid time',()=>{assert.equal(clampSeek(-1,10),0);assert.equal(clampSeek(20,10),10);assert.equal(clampSeek(2.5,10),2.5);assert.throws(()=>clampSeek(NaN,10))});
+test('recording capability chooses supported format',()=>{assert.equal(pickMime(m=>m==='video/webm;codecs=vp8'),'video/webm;codecs=vp8');assert.equal(pickMime(()=>false),null);assert.equal(extension('video/mp4'),'mp4');assert.equal(extension('video/webm;codecs=vp8'),'webm');assert.throws(()=>extension('text/html'))});
+test('recording time and size bounds',()=>{assert.equal(recordingLimit(0,59999),false);assert.equal(recordingLimit(0,60000),true);assert.equal(recordingLimit(limits.recordBytes,0),true)});
