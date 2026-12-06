@@ -15,7 +15,12 @@ test('local video playback, frame export, recording and clear',async({page,brows
  await expect(page.locator('#videoRecord')).toBeEnabled();await page.locator('#videoRecord').click();await expect(page.locator('#videoRecordStatus')).toContainText('Recording processed');
  await expect.poll(()=>page.locator('#localVideo').evaluate(v=>v.currentTime)).toBeGreaterThan(1.0);
  const [clip]=await Promise.all([page.waitForEvent('download'),page.locator('#videoStopRecord').click()]);expect(clip.suggestedFilename()).toMatch(/chromabridge-video\.(webm|mp4)$/);
- const file=await clip.path();expect((await readFile(file)).length).toBeGreaterThan(100);
+ const file=await clip.path();const bytes=await readFile(file);expect(bytes.length).toBeGreaterThan(100);
+ const {execFileSync}=await import('node:child_process');
+ const metadata=JSON.parse(execFileSync('ffprobe',['-v','error','-show_streams','-of','json',file],{encoding:'utf8'}));
+ expect(metadata.streams.some(s=>s.codec_type==='video')).toBe(true);
+ expect(metadata.streams.some(s=>s.codec_type==='audio')).toBe(false);
+ const stream=metadata.streams.find(s=>s.codec_type==='video');expect(stream.width).toBe(160);expect(stream.height).toBe(120);
  await page.locator('#videoClear').click();await expect(page.locator('#videoStage')).toBeHidden();await expect(page.locator('#videoRecord')).toBeDisabled();
 });
 test('unpacked Chromium extension loads actual popup and handles restricted tab',async({browserName})=>{

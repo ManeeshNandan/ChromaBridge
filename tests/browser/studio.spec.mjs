@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 test.beforeEach(async({page})=>{await page.goto('./');await expect(page.locator('#devStatus')).toContainText('passed')});
 test('all tools initialize under project path and CSP',async({page})=>{
- await expect(page.locator('header .version')).toContainText('1.0.0-rc.3');
+ await expect(page.locator('header .version')).toContainText('1.0.0-rc.4');
  await expect(page.locator('nav a')).toHaveCount(12);
  await expect(page.locator('#ratio')).toContainText(':1');
  await expect(page.locator('#chartPreview svg')).toBeVisible();
@@ -97,4 +97,11 @@ test('skip link moves keyboard focus to main and narrow layout fits',async({page
  await page.keyboard.press('Tab');await expect(page.locator('.skip')).toBeFocused();await page.keyboard.press('Enter');await expect(page.locator('#main')).toBeFocused();
  await page.setViewportSize({width:320,height:700});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
+
+test('tool navigation anchors and form controls have accessible names',async({page})=>{
+ const missing=await page.evaluate(()=>[...document.querySelectorAll('nav a[href^="#"]')].filter(a=>!document.getElementById(a.getAttribute('href').slice(1))).map(a=>a.textContent));
+ expect(missing).toEqual([]);
+ const unnamed=await page.evaluate(()=>[...document.querySelectorAll('input:not([type=hidden]),select,textarea')].filter(el=>!el.labels?.length&&!el.getAttribute('aria-label')&&!el.getAttribute('aria-labelledby')).map(el=>el.id));
+ expect(unnamed).toEqual([]);
 });

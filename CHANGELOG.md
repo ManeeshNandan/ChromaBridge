@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.4
+- Install FFmpeg explicitly in CI and inspect fixture/export metadata.
+- Verify source and extension archives against exact Git tree bytes and record source commit.
+- Add form label/navigation and extension version checks.
+- Document RC3 infrastructure failure and retain all release gates.
+
 ## 1.0.0-rc.3
 - Correct scanner test fixtures; verify complex background exclusion.
 - Guard stale recorder events and release tracks on inactive recorder failures.

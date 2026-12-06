@@ -1,4 +1,4 @@
-# Release qualification — 1.0.0-rc.3
+# Release qualification — 1.0.0-rc.4
 
 This is a release candidate, not a stable or medical release. Unit and browser results must be checked for the exact candidate commit in GitHub Actions; no passing status is asserted by this document.
 
@@ -23,6 +23,13 @@ Run browser checks locally: `npm install --no-save --package-lock=false --ignore
 - Keyboard skip link and narrow layout check.
 - Source and extension archives with SHA-256 checksums only after both CI gates pass.
 - For local browser media tests generate test-fixtures/clip.webm with: `mkdir -p test-fixtures; ffmpeg -f lavfi -i testsrc2=size=160x120:rate=10 -t 8 -c:v libvpx -pix_fmt yuv420p -an test-fixtures/clip.webm`.
+
+## RC4 additions
+- Explicit FFmpeg/ffprobe installation; RC3 stopped before executing browser tests because ffmpeg was absent.
+- Inspect downloaded recording stream metadata (video dimensions and no audio) with ffprobe; no full quality assessment implied.
+- Browser checks for form label association and tool navigation targets.
+- Package verification compares every archived file with the exact Git blob from HEAD, rejects duplicate/unexpected/missing entries, and records SOURCE_COMMIT.txt alongside SHA256SUMS.
+- Local media qualification requires FFmpeg and ffprobe in PATH; local archive verification requires Python 3 and Git.
 
 ## Outstanding release gates
 - Real iOS Safari and Android Chrome; physical cameras, permission cancellation and installed voices.

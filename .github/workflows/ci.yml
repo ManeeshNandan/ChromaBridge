@@ -24,10 +24,17 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @playwright/test@1.65.2
       - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Install video fixture tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version
+          ffprobe -version
       - name: Generate synthetic video fixture
         run: |
           mkdir -p test-fixtures
           ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc2=size=160x120:rate=10 -t 8 -c:v libvpx -pix_fmt yuv420p -an test-fixtures/clip.webm
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height -of json test-fixtures/clip.webm
       - run: npm run test:browser
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -48,7 +55,11 @@ jobs:
           cd dist
           sha256sum *.zip > SHA256SUMS
           sha256sum -c SHA256SUMS
+      - name: Verify archives against Git tree
+        run: python3 scripts/verify-packages.py
+      - name: Record source commit
+        run: git rev-parse HEAD > dist/SOURCE_COMMIT.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: ChromaBridge-rc3-packages
+          name: ChromaBridge-rc4-packages
           path: dist/

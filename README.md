@@ -2,7 +2,7 @@
 
 **Bridging the colour gap.**
 
-A privacy-first, open-source colour accessibility toolkit for the web. Version 1.0.0-rc.3 is a release candidate, not a stable or clinically validated tool. See [release qualification](docs/RELEASE.md).
+A privacy-first, open-source colour accessibility toolkit for the web. Version 1.0.0-rc.4 is a release candidate, not a stable or clinically validated tool. See [release qualification](docs/RELEASE.md).
 
 ## Features
 - Vision Studio: protanopia, deuteranopia, tritanopia and grayscale approximation; adjustable blend, live swatches.
@@ -24,6 +24,8 @@ A privacy-first, open-source colour accessibility toolkit for the web. Version 1
 RC1 passed 70 Node tests and 13 browser tests (two configured offline skips). RC2 adds byte-exact pixel-processing optimisations, offline query navigation and synthetic camera and extension-scanner regression tests. RC2 qualification must be checked on its own commit. No physical-device qualification or stable tag is claimed.
 
 RC2 Node checks passed; browser checks had three scanner-fixture failures (19 passed, 8 skipped). RC3 isolates the scanner fixture, tests complex-background exclusion, adds Chromium video/extension smoke coverage and CI-gated archives. Check the exact RC3 workflow before relying on these gates.
+
+RC3 passed its Node gate but stopped before browser tests because FFmpeg was missing on the runner. RC4 explicitly installs and probes FFmpeg, checks exported video stream metadata, checks form labels/navigation targets, and verifies package bytes against the exact Git tree. Qualification of this candidate remains subject to its own CI results.
 
 ## Run locally
 
