@@ -2,14 +2,14 @@
 
 **Bridging the colour gap.**
 
-A privacy-first, open-source colour accessibility toolkit for the web. Version 0.3.0 is an early functional preview, not a clinically validated tool.
+A privacy-first, open-source colour accessibility toolkit for the web. Version 0.4.0 is an early functional preview, not a clinically validated tool.
 
 ## Features
 - Vision Studio: protanopia, deuteranopia, tritanopia and grayscale approximation; adjustable blend, live swatches.
 - Image Studio: local image preview, pixel identification, manual brightness/contrast/saturation, experimental channel redistribution, red-dominant stripe overlays, split comparison, sampled dominant colours, region analysis, heuristic confusion pairs and processed PNG export (longest side limited to 1200 px).
 - Contrast Studio: WCAG text contrast ratios and AA/AAA thresholds for opaque colours.
 - Palette Studio: Okabe–Ito-inspired palette with CSS and JSON export.
-- Camera Assistant: on-demand centre-pixel sampling and approximate colour names, on HTTPS or localhost.
+- Camera Assistant: live region sampling, tap or keyboard controls, dominant colours, frozen-frame inspection with camera release, preview filters and snapshot PNG; optional on-device voice announcements and text labels in English, Malayalam, Tamil and Hindi. Requires HTTPS or localhost.
 - Personal profiles: five built-in filter presets, up to 20 named local profiles, explicit apply/update/delete, optional startup restore and validated JSON import/export.
 - Colour differentiation practice: 12 optional odd-tile rounds with skip and session-only scores; no diagnosis, screening or inferred severity.
 - Offline app shell after successful service worker installation; no backend, accounts, analytics or external runtime libraries.
@@ -39,9 +39,13 @@ Enhancement is an experimental channel-redistribution heuristic, not a clinicall
 
 Profiles contain filter settings and user-chosen names, stored in browser localStorage on the same origin. Export only if you want a portable copy; importing replaces the library after confirmation. Practice results are session-only, not used to select or infer a vision profile. Colours are uncalibrated examples and scores have no clinical significance.
 
+## Camera and speech limitations
+
+Camera processing is capped at a 320-pixel longest edge and about five updates per second. Region samples are averaged from the original frame. Freeze, stop, page hiding and navigation release camera tracks (page hiding also clears frozen data). Speech is optional and restricted to browser-reported local voices. No camera frames or speech requests are sent to a ChromaBridge server. Enhancement is experimental. Physical camera and voice compatibility have not yet been qualified.
+
 ## Roadmap
 
-Advanced camera and voice assistant; accessible chart and document tools; video processing; educational screening; browser extension and developer SDK. Browser, device and user validation are pending.
+Accessible chart and document tools; video processing; educational screening; browser extension and developer SDK. Browser, device and user validation are pending.
 
 ## License
 

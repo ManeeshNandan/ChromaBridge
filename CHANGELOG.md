@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+- Live camera region sampling, rear/front preference and dominant-colour analysis.
+- Freeze-frame inspection releases tracks; stop and page hiding clear frame data.
+- Live vision simulation, experimental enhancement and optional red-dominant pattern; PNG snapshot export.
+- Optional on-device English, Malayalam, Tamil and Hindi speech with throttling and text fallback.
+- Six camera engine tests and updated offline assets.
+
 ## 0.3.0
 - Five filter presets and named personal profiles with local persistence.
 - Explicit apply, update and delete; optional automatic startup restore.

@@ -1,0 +1,12 @@
+function cameraCore(){
+ function frameSize(w,h,max=320){if(![w,h,max].every(Number.isInteger)||w<1||h<1||max<1||max>1200)throw Error('Invalid frame dimensions');const s=Math.min(1,max/Math.max(w,h));return {width:Math.max(1,Math.round(w*s)),height:Math.max(1,Math.round(h*s))}}
+ function regionBounds(w,h,x,y,r){if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||![x,y,r].every(Number.isFinite)||x<0||x>100||y<0||y>100||!Number.isInteger(r)||r<0||r>100)throw Error('Invalid region');const cx=Math.round((w-1)*x/100),cy=Math.round((h-1)*y/100),left=Math.max(0,cx-r),top=Math.max(0,cy-r);return {x:left,y:top,width:Math.min(w,cx+r+1)-left,height:Math.min(h,cy+r+1)-top}}
+ function averageColor(data){if(data.length%4)throw Error('Invalid RGBA');let sums=[0,0,0],n=0;for(let i=0;i<data.length;i+=4){if(data[i+3]<128)continue;for(let j=0;j<3;j++)sums[j]+=data[i+j];n++}return n?sums.map(v=>Math.round(v/n)):null}
+ const names=['Black','White','Gray','Red','Orange','Yellow','Green','Lime','Teal','Cyan','Blue','Navy','Purple','Magenta','Pink','Brown','Beige','Olive','Coral'];
+ const translations={en:names,ml:['കറുപ്പ്','വെള്ള','ചാരനിറം','ചുവപ്പ്','ഓറഞ്ച്','മഞ്ഞ','പച്ച','ഇളം പച്ച','നീലപ്പച്ച','ഇളം നീല','നീല','കടും നീല','വയലറ്റ്','മജന്ത','പിങ്ക്','തവിട്ട്','ബേജ്','ഒലീവ് പച്ച','കോറൽ'],ta:['கருப்பு','வெள்ளை','சாம்பல்','சிவப்பு','ஆரஞ்சு','மஞ்சள்','பச்சை','இளம் பச்சை','நீலப்பச்சை','வான் நீலம்','நீலம்','கருநீலம்','ஊதா','மெஜந்தா','இளஞ்சிவப்பு','பழுப்பு','பேஜ்','ஆலிவ் பச்சை','பவள நிறம்'],hi:['काला','सफेद','धूसर','लाल','नारंगी','पीला','हरा','हल्का हरा','नीला हरा','आसमानी','नीला','गहरा नीला','बैंगनी','मैजेंटा','गुलाबी','भूरा','बेज','जैतूनी हरा','मूंगा रंग']};
+ function translatedName(name,lang){const i=names.indexOf(name);if(i<0||!Object.hasOwn(translations,lang))throw Error('Unsupported colour or language');return translations[lang][i]}
+ function chooseLocalVoice(voices,lang){if(!Object.hasOwn(translations,lang))return null;return voices.find(v=>v.localService===true&&typeof v.lang==='string'&&v.lang.toLowerCase().split(/[-_]/)[0]===lang)||null}
+ function shouldAnnounce(last,name,now,interval=2500){return !!name&&Number.isFinite(now)&&(!last||(last.name!==name&&now-last.time>=interval))}
+ return {frameSize,regionBounds,averageColor,translatedName,chooseLocalVoice,shouldAnnounce};
+}
+export const {frameSize,regionBounds,averageColor,translatedName,chooseLocalVoice,shouldAnnounce}=cameraCore();
