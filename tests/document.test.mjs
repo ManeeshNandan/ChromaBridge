@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {NS,color,cleanTree,serialize,audit,transform} from '../src/document.mjs';
+const n=(tag,attrs={},children=[])=>({ns:NS,tag,attrs,children});
+const svg=children=>n('svg',{viewBox:'0 0 200 100'},children);
+test('normalizes solid colors and rejects URLs and alpha',()=>{assert.equal(color('#AbC'),'#aabbcc');assert.equal(color('red'),'#ff0000');for(const v of ['url(#x)','rgba(0,0,0,0.5)','#12345678','currentColor'])assert.throws(()=>color(v))});
+test('validates geometry and caps export dimensions',()=>{const a=cleanTree(n('svg',{viewBox:'0 0 2400 1200'},[]));assert.equal(a.attrs.width,'1200');assert.equal(a.attrs.height,'600');assert.throws(()=>cleanTree(n('svg',{viewBox:'0 0 0 10'})));assert.throws(()=>cleanTree(svg([n('rect',{width:'-1'})])))});
+test('rejects active and resource-bearing elements',()=>{for(const tag of ['script','foreignObject','image','use','style','animate','a','filter'])assert.throws(()=>cleanTree(svg([n(tag)])));assert.throws(()=>cleanTree(svg([{ns:'http://evil.example',tag:'text',attrs:{},children:[]}])));});
+test('rejects event, link and CSS attributes',()=>{for(const key of ['onload','href','xlink:href','style','class','filter','transform'])assert.throws(()=>cleanTree(svg([n('rect',{[key]:'x'})])))});
+test('XML escaping preserves text without executable markup',()=>{const s=serialize(cleanTree(svg([n('text',{fill:'black'},['<script>&"'])])));assert.ok(s.includes('&lt;script&gt;&amp;&quot;'));assert.ok(!s.includes('<script>'))});
+test('audit uses inherited paints and explicit comparison background',()=>{const a=audit(cleanTree(svg([n('g',{fill:'white'},[n('text',{},['hello'])]),n('text',{},['default'])])),'#ffffff');assert.equal(a.text[0].ratio,1);assert.equal(a.text[1].ratio,21);assert.equal(a.colors.length,2)});
+test('simulation transforms default and explicit paints',()=>{const t=cleanTree(svg([n('rect',{fill:'red',width:'5',height:'5'}),n('text',{},['a'])]));const s=transform(t,'simulate','protan',1);assert.ok(!s.includes('fill="#ff0000"'));assert.ok(s.includes('fill="#000000"'));assert.ok(transform(t,'original','normal',1).includes('fill="#ff0000"'))});
+test('bounds depth and number of elements',()=>{let nested=n('text',{},['a']);for(let i=0;i<26;i++)nested=n('g',{},[nested]);assert.throws(()=>cleanTree(svg([nested])));assert.throws(()=>cleanTree(svg(Array.from({length:1501},()=>n('rect')))))});

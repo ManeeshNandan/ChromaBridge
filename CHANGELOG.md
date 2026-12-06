@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+- Restricted static SVG document import, validation and safe reconstruction.
+- Paint inventory, assumed-background text contrast and heuristic confusion audit.
+- Side-by-side simulation and experimental enhancement; SVG, PNG and JSON report exports.
+- Eight document engine tests; updated offline assets and documented PDF limitations.
+
 ## 0.5.0
 - Accessible single-series chart studio: CSV/JSON import, bar, line, pie and donut charts.
 - Three palettes, optional patterns, colour vision simulation and heuristic palette suggestions.

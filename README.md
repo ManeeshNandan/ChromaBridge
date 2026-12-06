@@ -2,7 +2,7 @@
 
 **Bridging the colour gap.**
 
-A privacy-first, open-source colour accessibility toolkit for the web. Version 0.5.0 is an early functional preview, not a clinically validated tool.
+A privacy-first, open-source colour accessibility toolkit for the web. Version 0.6.0 is an early functional preview, not a clinically validated tool.
 
 ## Features
 - Vision Studio: protanopia, deuteranopia, tritanopia and grayscale approximation; adjustable blend, live swatches.
@@ -13,6 +13,7 @@ A privacy-first, open-source colour accessibility toolkit for the web. Version 0
 - Personal profiles: five built-in filter presets, up to 20 named local profiles, explicit apply/update/delete, optional startup restore and validated JSON import/export.
 - Colour differentiation practice: 12 optional odd-tile rounds with skip and session-only scores; no diagnosis, screening or inferred severity.
 - Chart Studio: local CSV/JSON import (1–12 unique categories), bar/line/pie/donut charts, three palettes, simulation, patterns, value labels, semantic data table, approximate colour-pair audit and palette suggestion, SVG and 2× PNG export.
+- Document Studio: restricted static SVG import, solid-paint inventory, assumed-background text contrast, heuristic confusion checks, simulation and experimental recolouring, original/processed preview, SVG/PNG and JSON report export.
 - Offline app shell after successful service worker installation; no backend, accounts, analytics or external runtime libraries.
 
 ## Run locally
@@ -48,9 +49,13 @@ Camera processing is capped at a 320-pixel longest edge and about five updates p
 
 Single-series data only; CSV header is `label,value`, JSON is an array of `{label,value}` objects. Imports are limited to 64 KB and 12 categories. Values are finite numbers bounded by ±1e12. Line charts connect input order; circular charts require non-negative values and a positive total. Chart palette scoring uses minimum Euclidean RGB separation in the chosen simulation, not a validated perceptual metric. Colours may repeat beyond eight categories; patterns, numbered labels and the accompanying full data table remain important. SVG exports include chart descriptions; the HTML data table is not part of the PNG. Long labels may be truncated visually, with full labels in the table and SVG description. No guarantee of WCAG compliance.
 
+## Document limitations and safety
+
+This release accepts a restricted static SVG subset only: basic shapes, groups, text, solid paints and numeric geometry. Imports are limited to 256 KB, 1,500 elements and depth 24. Active content, external references, CSS, gradients, transforms, unsupported namespaces/attributes, DTDs and processing instructions are rejected; output is rebuilt from validated elements and escaped text and displayed as an image rather than injected as markup. This is not a general SVG sanitizer. Document previews and PNGs have a maximum 1,200-pixel longest edge. Paint counts are element uses, not area; contrast assumes the explicitly selected background, not rendered overlap. The normal-text 4.5:1 threshold is a guide only. Direct PDF import, PDF accessibility structure and PDF export are not implemented; use locally rasterized page screenshots in Image Studio. No clinical or accessibility certification is claimed.
+
 ## Roadmap
 
-Document accessibility tools; video processing; educational screening; browser extension and developer SDK. Browser, device and user validation are pending.
+Direct PDF support; video processing; educational screening; browser extension and developer SDK. Browser, device and user validation are pending.
 
 ## License
 
