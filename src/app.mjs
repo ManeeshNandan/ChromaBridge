@@ -1,3 +1,4 @@
+import {initCharts} from './chart-ui.mjs';
 import {initCamera} from './camera-ui.mjs';
 import {initProfiles,initPractice} from './profile-ui.mjs';
 import {processPixels,dominant,confusionPairs} from './image.mjs';
@@ -27,4 +28,4 @@ function download(blob,name){const url=URL.createObjectURL(blob),a=document.crea
 $('exportImage').addEventListener('click',()=>{if(loaded){cancelAnimationFrame(frame);renderImage();processed.toBlob(b=>{if(b)download(b,'chromabridge-processed.png')},'image/png')}});
 function renderContrast(){const a=$('fg').value,b=$('bg').value,r=contrast(parseHex(a),parseHex(b));$('contrastExample').style.color=a;$('contrastExample').style.backgroundColor=b;$('ratio').textContent=r.toFixed(2)+':1';$('checks').replaceChildren();for(const [label,min] of [['AA normal',4.5],['AA large',3],['AAA normal',7],['AAA large',4.5]]){const item=document.createElement('div');item.textContent=label+': '+(r>=min?'Pass':'Fail');$('checks').append(item)}}for(const id of ['fg','bg'])$(id).addEventListener('input',renderContrast);
 $('exportCss').addEventListener('click',()=>download(new Blob([':root {\n'+palette.map((c,i)=>'  --chroma-'+(i+1)+': '+c+';').join('\n')+'\n}\n'],{type:'text/css'}),'chromabridge-palette.css'));$('exportJson').addEventListener('click',()=>download(new Blob([JSON.stringify({colors:palette},null,2)],{type:'application/json'}),'chromabridge-palette.json'));
-renderVision();renderContrast();grid($('paletteGrid'),palette.map(parseHex));initProfiles({$,renderVision,scheduleImage,download});initPractice($);initCamera({$,describe,download,settings});if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+renderVision();renderContrast();grid($('paletteGrid'),palette.map(parseHex));initProfiles({$,renderVision,scheduleImage,download});initPractice($);initCamera({$,describe,download,settings});initCharts({$,download,settings});if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});

@@ -2,7 +2,7 @@
 
 **Bridging the colour gap.**
 
-A privacy-first, open-source colour accessibility toolkit for the web. Version 0.4.0 is an early functional preview, not a clinically validated tool.
+A privacy-first, open-source colour accessibility toolkit for the web. Version 0.5.0 is an early functional preview, not a clinically validated tool.
 
 ## Features
 - Vision Studio: protanopia, deuteranopia, tritanopia and grayscale approximation; adjustable blend, live swatches.
@@ -12,6 +12,7 @@ A privacy-first, open-source colour accessibility toolkit for the web. Version 0
 - Camera Assistant: live region sampling, tap or keyboard controls, dominant colours, frozen-frame inspection with camera release, preview filters and snapshot PNG; optional on-device voice announcements and text labels in English, Malayalam, Tamil and Hindi. Requires HTTPS or localhost.
 - Personal profiles: five built-in filter presets, up to 20 named local profiles, explicit apply/update/delete, optional startup restore and validated JSON import/export.
 - Colour differentiation practice: 12 optional odd-tile rounds with skip and session-only scores; no diagnosis, screening or inferred severity.
+- Chart Studio: local CSV/JSON import (1–12 unique categories), bar/line/pie/donut charts, three palettes, simulation, patterns, value labels, semantic data table, approximate colour-pair audit and palette suggestion, SVG and 2× PNG export.
 - Offline app shell after successful service worker installation; no backend, accounts, analytics or external runtime libraries.
 
 ## Run locally
@@ -43,9 +44,13 @@ Profiles contain filter settings and user-chosen names, stored in browser localS
 
 Camera processing is capped at a 320-pixel longest edge and about five updates per second. Region samples are averaged from the original frame. Freeze, stop, page hiding and navigation release camera tracks (page hiding also clears frozen data). Speech is optional and restricted to browser-reported local voices. No camera frames or speech requests are sent to a ChromaBridge server. Enhancement is experimental. Physical camera and voice compatibility have not yet been qualified.
 
+## Chart limitations
+
+Single-series data only; CSV header is `label,value`, JSON is an array of `{label,value}` objects. Imports are limited to 64 KB and 12 categories. Values are finite numbers bounded by ±1e12. Line charts connect input order; circular charts require non-negative values and a positive total. Chart palette scoring uses minimum Euclidean RGB separation in the chosen simulation, not a validated perceptual metric. Colours may repeat beyond eight categories; patterns, numbered labels and the accompanying full data table remain important. SVG exports include chart descriptions; the HTML data table is not part of the PNG. Long labels may be truncated visually, with full labels in the table and SVG description. No guarantee of WCAG compliance.
+
 ## Roadmap
 
-Accessible chart and document tools; video processing; educational screening; browser extension and developer SDK. Browser, device and user validation are pending.
+Document accessibility tools; video processing; educational screening; browser extension and developer SDK. Browser, device and user validation are pending.
 
 ## License
 

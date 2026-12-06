@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+- Accessible single-series chart studio: CSV/JSON import, bar, line, pie and donut charts.
+- Three palettes, optional patterns, colour vision simulation and heuristic palette suggestions.
+- Numbered labels, values, semantic data table and colour-pair warnings.
+- Standalone escaped SVG and 2× PNG export; nine new engine tests.
+- Updated offline assets and documentation.
+
 ## 0.4.0
 - Live camera region sampling, rear/front preference and dominant-colour analysis.
 - Freeze-frame inspection releases tracks; stop and page hiding clear frame data.
