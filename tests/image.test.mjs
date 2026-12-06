@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {adjust,enhance,processPixels,dominant,confusionPairs} from '../src/image.mjs';
+test('neutral adjustment and zero saturation',()=>{assert.deepEqual(adjust([10,20,30]),[10,20,30]);assert.deepEqual(adjust([200,100,50],{saturation:-100}),[118,118,118]);assert.deepEqual(adjust([0,128,255],{brightness:100}),[255,255,255])});
+test('enhancement identity and gamut bounds',()=>{assert.deepEqual(enhance([220,20,40],'protan',0),[220,20,40]);assert.deepEqual(enhance([220,20,40],'mono',1),[220,20,40]);for(const mode of ['protan','deutan','tritan'])assert.ok(enhance([220,20,40],mode,1).every(x=>x>=0&&x<=255))});
+test('image processing preserves alpha and source',()=>{const src=new Uint8ClampedArray([255,0,0,0,1,2,3,128]);const out=processPixels(src,2,{operation:'adjust'});assert.deepEqual(out,src);assert.notEqual(out,src);assert.throws(()=>processPixels(src,3));assert.equal(processPixels(src,2,{brightness:50})[7],128)});
+test('red pattern introduces a luminance cue only where selected',()=>{const src=new Uint8ClampedArray([255,0,0,255,0,255,0,255]);const out=processPixels(src,2,{operation:'adjust',pattern:true});assert.notDeepEqual([...out.slice(0,3)],[255,0,0]);assert.deepEqual([...out.slice(4)],[0,255,0,255])});
+test('dominant bins ignore transparent samples',()=>{const src=new Uint8ClampedArray([255,0,0,255,255,0,0,255,0,0,255,255,0,255,0,0]);assert.deepEqual(dominant(src),[{rgb:[255,0,0],fraction:2/3},{rgb:[0,0,255],fraction:1/3}]);assert.deepEqual(dominant(new Uint8ClampedArray([1,2,3,0])),[])});
+test('confusion heuristic reports collapsing colours',()=>{const colors=[{rgb:[255,0,0]},{rgb:[0,148,0]}];assert.equal(confusionPairs(colors,'normal').length,0);assert.equal(confusionPairs(colors,'mono').length,1);assert.equal(confusionPairs(colors,'mono',0).length,0)});
