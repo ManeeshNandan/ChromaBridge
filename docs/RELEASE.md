@@ -1,4 +1,4 @@
-# Release qualification — 1.0.0-rc.7
+# Release qualification — 1.0.0-rc.8
 
 This is a release candidate, not a stable or medical release. Unit and browser results must be checked for the exact candidate commit in GitHub Actions; no passing status is asserted by this document.
 
@@ -48,6 +48,12 @@ Run browser checks locally: `npm install --no-save --package-lock=false --ignore
 - Every cached shell response is checked against an embedded SHA-256 digest before installation succeeds. This detects mixed releases or corrupted responses, not a malicious origin that replaces the worker and digests together.
 - `npm run integrity:generate` regenerates the table from exact local bytes; `npm run integrity:check` and a Node test verify it. Bump the version whenever changing published shell bytes.
 - Simulated upgrade rejects a same-MIME modified stylesheet while retaining the active cache and local profiles. Live deployment byte verification and physical-device acceptance remain outstanding.
+
+## RC8 additions
+- Stage and verify all fetched responses before opening a cache; reject redirects, invalid MIME, oversized assets and digest mismatches. Reject reuse of an existing version cache; bump version for any changed shell. A browser interruption during writes may leave an incomplete orphan cache; recovery may require clearing that cache, not saved profiles.
+- Cache writes roll back on handled failures; cache misses no longer create empty caches. Unit fault injection tests exercise valid, modified, write-failure and existing-version cases.
+- Avoid navigating during a deliberately invalid update fixture (navigation can schedule another install); verify old worker content by fetch and retain cache-absence assertions.
+- Keyboard slider and reduced-motion regressions across browser engines. These checks are not a comprehensive accessibility audit.
 
 ## Outstanding release gates
 - Real iOS Safari and Android Chrome; physical cameras, permission cancellation and installed voices.

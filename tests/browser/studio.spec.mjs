@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 test.beforeEach(async({page})=>{await page.goto('./');await expect(page.locator('#devStatus')).toContainText('passed')});
 test('all tools initialize under project path and CSP',async({page})=>{
- await expect(page.locator('header .version')).toContainText('1.0.0-rc.7');
+ await expect(page.locator('header .version')).toContainText('1.0.0-rc.8');
  await expect(page.locator('nav a')).toHaveCount(12);
  await expect(page.locator('#ratio')).toContainText(':1');
  await expect(page.locator('#chartPreview svg')).toBeVisible();
@@ -105,4 +105,14 @@ test('tool navigation anchors and form controls have accessible names',async({pa
  expect(missing).toEqual([]);
  const unnamed=await page.evaluate(()=>[...document.querySelectorAll('input:not([type=hidden]),select,textarea')].filter(el=>!el.labels?.length&&!el.getAttribute('aria-label')&&!el.getAttribute('aria-labelledby')).map(el=>el.id));
  expect(unnamed).toEqual([]);
+});
+
+test('reduced motion preference disables smooth navigation',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ expect(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto');
+});
+test('vision strength has a keyboard-operable accessible slider',async({page})=>{
+ const strength=page.getByRole('slider',{name:/Blend strength/});
+ await strength.focus();await page.keyboard.press('Home');await expect(strength).toHaveValue('0');
+ await page.keyboard.press('End');await expect(strength).toHaveValue('100');
 });

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.8
+- Stage and verify all shell responses before opening a candidate cache; reject redirects and same-version cache reuse.
+- Roll back cache-write failures and avoid creating empty caches on misses.
+- Fix update-test navigation race; retain rejected-cache assertions and add worker fault-injection tests.
+- Add keyboard slider and reduced-motion browser checks.
+
 ## 1.0.0-rc.7
 - Verify SHA-256 digests of all offline shell responses before activation.
 - Add reproducible digest generation and exact-source CI checks.

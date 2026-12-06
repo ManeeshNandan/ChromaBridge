@@ -16,11 +16,11 @@ http.createServer(async(req,res)=>{
  if(!/^(?:index\.html|style\.css|sw\.js|icon\.svg|manifest\.webmanifest|src\/[a-z-]+\.mjs|extension\/scan\.mjs)$/.test(name))throw Error();
  let data=await readFile(resolve(root,name));
  if(isUpgrade&&(name==='sw.js'||name==='index.html')){
-  const version=fixture==='old'?'1.0.0-rc.6-fixture':fixture==='bad'&&name==='sw.js'?'1.0.0-rc.7-bad-fixture':fixture==='tampered'?'1.0.0-rc.7-tampered-fixture':'1.0.0-rc.7';
-  let content=data.toString('utf8').replaceAll('1.0.0-rc.7',version);
+  const version=fixture==='old'?'1.0.0-rc.7-fixture':fixture==='bad'&&name==='sw.js'?'1.0.0-rc.8-bad-fixture':fixture==='tampered'?'1.0.0-rc.8-tampered-fixture':'1.0.0-rc.8';
+  let content=data.toString('utf8').replaceAll('1.0.0-rc.8',version);
   if(name==='sw.js'){
-   const htmlVersion=fixture==='bad'?'1.0.0-rc.7':version;
-   const html=(await readFile(resolve(root,'index.html'),'utf8')).replaceAll('1.0.0-rc.7',htmlVersion);
+   const htmlVersion=fixture==='bad'?'1.0.0-rc.8':version;
+   const html=(await readFile(resolve(root,'index.html'),'utf8')).replaceAll('1.0.0-rc.8',htmlVersion);
    const digest=createHash('sha256').update(html).digest('hex');
    content=content.replace(/const INTEGRITY=(\{[^\n]+\});/,(_,raw)=>{const h=JSON.parse(raw);h['./']=h['./index.html']=digest;return 'const INTEGRITY='+JSON.stringify(h)+';'});
   }
