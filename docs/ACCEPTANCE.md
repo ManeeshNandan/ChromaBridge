@@ -20,3 +20,7 @@ Automated browser coverage is not equivalent to device or assistive-technology t
 ### Publishing procedure
 
 Enable GitHub Actions as the Pages source, wait for Quality checks to pass on the chosen main commit, and dispatch Deploy qualified GitHub Pages. Record the deployment workflow run and published-byte-verification artifact. The environment may require approval. Do not treat a deployment job alone as evidence of byte verification. The workflow does not automatically roll back a published deployment if the subsequent verification fails.
+
+### Final publication
+
+Create a repository issue recording the full final commit SHA, candidate version, each gate's result and evidence references, and tester/device details as appropriate (no private data). Only after all manual gates pass, include the exact line `Manual acceptance: PASS`. Run **Publish stable v1.0.0** on main, check the acceptance confirmation, and enter the issue number. The workflow checks the issue's maintainer association and commit, re-verifies live assets, rebuilds archives, and publishes the release. Do not attest to unperformed tests.

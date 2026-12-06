@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0
+- Feature-frozen final source for the first stable publication.
+- Synchronize version metadata and app-shell hashes; retain all existing qualification tests.
+- Add guarded release publication, release notes and evidence requirements. Publication status is determined by GitHub Releases, not this source entry.
+
 ## 1.0.0-rc.10
 - Add exact-commit CI-gated manual Pages deployment from the verified web archive.
 - Reject non-main, unqualified and stale qualification results; add four qualification tests.

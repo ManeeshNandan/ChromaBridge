@@ -1,0 +1,107 @@
+name: Publish stable v1.0.0
+on:
+  workflow_dispatch:
+    inputs:
+      manual_acceptance_passed:
+        description: 'All manual gates in docs/ACCEPTANCE.md completed on this exact commit'
+        type: boolean
+        required: true
+        default: false
+      evidence_issue:
+        description: 'Repository issue number recording exact commit and manual acceptance results (no private data)'
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: chromabridge-pages
+  cancel-in-progress: false
+jobs:
+  qualify:
+    if: github.ref == 'refs/heads/main' && inputs.manual_acceptance_passed == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Require exact source and manual evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVIDENCE_ISSUE: ${{ inputs.evidence_issue }}
+        run: |
+          set -euo pipefail
+          test "$(node -p "require('./package.json').version")" = "1.0.0"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          [[ "$EVIDENCE_ISSUE" =~ ^[1-9][0-9]*$ ]]
+          mkdir -p evidence
+          gh api "repos/$GITHUB_REPOSITORY/issues/$EVIDENCE_ISSUE" > "$RUNNER_TEMP/acceptance.json"
+          python3 - "$RUNNER_TEMP/acceptance.json" <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          issue = json.loads(Path(sys.argv[1]).read_text())
+          body = issue.get("body") or ""
+          if issue.get("pull_request") or os.environ["GITHUB_SHA"] not in body:
+              raise SystemExit("Acceptance issue must refer to the exact release commit")
+          if "Manual acceptance: PASS" not in body:
+              raise SystemExit("Missing manual acceptance attestation")
+          if issue.get("author_association") not in ("OWNER", "MEMBER", "COLLABORATOR"):
+              raise SystemExit("Acceptance must be recorded by a repository maintainer")
+          Path("evidence/ACCEPTANCE.json").write_text(json.dumps({"issue":issue["html_url"],"commit":os.environ["GITHUB_SHA"],"attested_by":issue["user"]["login"]},indent=2)+"\n")
+          PY
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" -f head_sha="$GITHUB_SHA" -f branch=main -f event=push -f per_page=100 > "$RUNNER_TEMP/quality-runs.json"
+          node scripts/require-qualified-run.mjs "$RUNNER_TEMP/quality-runs.json" > evidence/QUALIFICATION.json
+      - run: npm run integrity:check
+      - name: Require live exact deployment
+        run: node scripts/verify-deployment.mjs https://maneeshnandan.github.io/ChromaBridge/ > evidence/deployment.json
+      - name: Rebuild and verify release archives
+        run: |
+          mkdir -p dist
+          git archive --format=zip --prefix=ChromaBridge/ HEAD > dist/ChromaBridge-source.zip
+          git archive --format=zip HEAD extension LICENSE > dist/ChromaBridge-extension.zip
+          python3 scripts/package-web.py
+          python3 scripts/verify-packages.py
+          git rev-parse HEAD > dist/SOURCE_COMMIT.txt
+          cp evidence/*.json dist/
+          cd dist
+          sha256sum *.zip > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qualified-v1.0.0
+          path: dist/
+          if-no-files-found: error
+  publish:
+    needs: qualify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: qualified-v1.0.0
+          path: dist/
+      - name: Publish immutable release target
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(cat dist/SOURCE_COMMIT.txt)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          test -z "$(git ls-remote --tags origin refs/tags/v1.0.0)"
+          (cd dist && sha256sum -c SHA256SUMS)
+          gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "ChromaBridge v1.0.0 — Bridging the Colour Gap" --notes-file docs/RELEASE-NOTES-1.0.0.md dist/ChromaBridge-source.zip dist/ChromaBridge-web.zip dist/ChromaBridge-extension.zip dist/SHA256SUMS dist/SOURCE_COMMIT.txt dist/QUALIFICATION.json dist/ACCEPTANCE.json dist/deployment.json

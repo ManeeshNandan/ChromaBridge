@@ -2,7 +2,7 @@
 
 **Bridging the colour gap.**
 
-A privacy-first, open-source colour accessibility toolkit for the web. Version 1.0.0-rc.10 is a release candidate, not a stable or clinically validated tool. See [release qualification](docs/RELEASE.md).
+A privacy-first, open-source colour accessibility toolkit for the web. Version 1.0.0 source. An open-source software tool, not a clinically validated tool. [Live application](https://maneeshnandan.github.io/ChromaBridge/) · [Releases](https://github.com/ManeeshNandan/ChromaBridge/releases).
 
 ## Features
 - Vision Studio: protanopia, deuteranopia, tritanopia and grayscale approximation; adjustable blend, live swatches.
@@ -19,25 +19,9 @@ A privacy-first, open-source colour accessibility toolkit for the web. Version 1
 - Developer Studio: explicit design-token JSON and flat CSS audits, reusable source SDK, Node CLI, CI checks, JSON reports and an unpacked Chromium extension with visible-text sampling and local screenshot simulation. See [developer documentation](docs/SDK.md).
 - Versioned offline app shell after successful service worker installation; no backend, accounts, analytics or external runtime libraries.
 
-## Release status
+## Releases and verification
 
-RC1 passed 70 Node tests and 13 browser tests (two configured offline skips). RC2 adds byte-exact pixel-processing optimisations, offline query navigation and synthetic camera and extension-scanner regression tests. RC2 qualification must be checked on its own commit. No physical-device qualification or stable tag is claimed.
-
-RC2 Node checks passed; browser checks had three scanner-fixture failures (19 passed, 8 skipped). RC3 isolates the scanner fixture, tests complex-background exclusion, adds Chromium video/extension smoke coverage and CI-gated archives. Check the exact RC3 workflow before relying on these gates.
-
-RC3 passed its Node gate but stopped before browser tests because FFmpeg was missing on the runner. RC4 explicitly installs and probes FFmpeg, checks exported video stream metadata, checks form labels/navigation targets, and verifies package bytes against the exact Git tree. Qualification of this candidate remains subject to its own CI results.
-
-RC4 successfully generated its video fixture and passed the unpacked Chromium extension smoke test, but seven browser checks failed (26 passed, 12 skipped). RC5 addresses missing slider label association, narrow-screen reflow and drawable video-frame readiness. Check RC5's exact commit for qualification.
-
-RC5 completed all automated gates: 75 Node tests, 33 browser tests passed, 12 scoped skips, and exact archive verification (57 source and 8 extension files). [RC5 evidence](https://github.com/ManeeshNandan/ChromaBridge/actions/runs/47681917629). RC6 adds release-marker and asset-type checks on service worker installation, a simulated upgrade regression and a deployment byte verifier. Check RC6's own CI results; live deployment and manual acceptance are not yet verified.
-
-RC6 passed all three automated jobs (79 Node tests, 34 browser passes and 14 configured skips). [RC6 evidence](https://github.com/ManeeshNandan/ChromaBridge/actions/runs/47682257852). RC7 adds embedded SHA-256 digests for every offline shell asset and a same-MIME tampered stylesheet regression. Run `npm run integrity:generate` after changing shell assets and bump the release version. No live deployment or physical-device qualification is claimed.
-
-RC7 passed 80 Node tests and verified 22 shell hashes, but one browser upgrade test failed at the rejected-cache assertion (33 passed, 14 scoped skips). RC8 validates all candidate responses before opening a cache, prevents same-version overwrite and adds worker fault-injection and keyboard/reduced-motion tests. Exact RC8 qualification is pending.
-
-RC8 passed all automated gates (85 Node tests, 40 browser passes, 14 configured skips). [RC8 evidence](https://github.com/ManeeshNandan/ChromaBridge/actions/runs/47682936427). RC9 adds a minimal verified web-only distribution, a read-only Pages verification workflow and a [manual acceptance checklist](docs/ACCEPTANCE.md). Live deployment has not been verified.
-
-RC9 passed all automated gates: 85 Node tests, 40 browser passes, 14 scoped skips, and exact archive validation (66 source, 24 web, 8 extension files). [RC9 evidence](https://github.com/ManeeshNandan/ChromaBridge/actions/runs/47683263473). RC10 adds a manually dispatched, CI-gated Pages deployment workflow. To use it, set Settings → Pages → Source to GitHub Actions, then run **Deploy qualified GitHub Pages** on main after Quality checks completes. The workflow refuses an unqualified commit and verifies the served bytes after deployment. Pages settings and live deployment have not been changed or verified by this release.
+The v1.0.0 publication workflow requires exact-commit quality checks, maintainer-recorded manual acceptance and live deployment byte verification before creating the stable tag and release. See [release qualification](docs/RELEASE.md), [acceptance checklist](docs/ACCEPTANCE.md) and [release notes](docs/RELEASE-NOTES-1.0.0.md). The GitHub Releases page is the authoritative publication status.
 
 ## Run locally
 
@@ -50,7 +34,7 @@ Open http://localhost:8080. For tests (Node 22 or compatible modern Node):
 
 ## Deploy
 
-In the repository's Settings → Pages, choose Deploy from a branch, select main and /(root), then save. Relative paths support GitHub project Pages. No build step is needed.
+Set Settings → Pages → Source to GitHub Actions, then run **Deploy qualified GitHub Pages** on main after Quality checks passes. Alternatively extract the web release archive to a static HTTPS host. No runtime build step is needed.
 
 ## Colour science and limitations
 
@@ -82,11 +66,11 @@ Inputs up to 100 MiB, 10 minutes and bounded decoded dimensions; browser-support
 
 ## Gaming lab limitations
 
-Games are educational entertainment, not screening, treatment or diagnostic tools. Colour games rely on visual discrimination, while symbol matching includes explicit symbol names. Hue ordering uses two anchors and avoids wraparound. Timed mode is optional and can be paused; hiding the page pauses timed play. Only completed eight-round sessions are saved, up to 100 records in browser storage, with clear and export controls. Achievements reward participation; scores have no clinical interpretation and do not modify profiles. Browser interaction and assistive-technology validation are pending.
+Games are educational entertainment, not screening, treatment or diagnostic tools. Colour games rely on visual discrimination, while symbol matching includes explicit symbol names. Hue ordering uses two anchors and avoids wraparound. Timed mode is optional and can be paused; hiding the page pauses timed play. Only completed eight-round sessions are saved, up to 100 records in browser storage, with clear and export controls. Achievements reward participation; scores have no clinical interpretation and do not modify profiles. Browser interactions have automated coverage; manual assistive-technology evidence is part of release acceptance.
 
 ## Developer toolkit limitations
 
-Static audits check explicitly declared opaque colour pairs only; CSS cascade, nested rules, complex paint, layout and semantics are not resolved. Skipped coverage is reported and the CLI returns nonzero for failed or incomplete audits. The Chrome/Edge Manifest V3 extension uses activeTab and scripting permissions only, runs on explicit user actions, samples bounded visible direct-text elements with simple opaque backgrounds and simulates a downscaled screenshot in its popup. No full-page live filter, store publication or browser runtime qualification. SDK is source-based, not published to npm. See [developer documentation](docs/SDK.md).
+Static audits check explicitly declared opaque colour pairs only; CSS cascade, nested rules, complex paint, layout and semantics are not resolved. Skipped coverage is reported and the CLI returns nonzero for failed or incomplete audits. The Chrome/Edge Manifest V3 extension uses activeTab and scripting permissions only, runs on explicit user actions, samples bounded visible direct-text elements with simple opaque backgrounds and simulates a downscaled screenshot in its popup. No full-page live filter or store publication. Automated Chromium installation and popup tests do not establish real-world Chrome/Edge active-tab compatibility. SDK is source-based, not published to npm. See [developer documentation](docs/SDK.md).
 
 ## Roadmap
 

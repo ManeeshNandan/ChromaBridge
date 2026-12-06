@@ -1,6 +1,6 @@
-# Release qualification — 1.0.0-rc.10
+# Release qualification — 1.0.0
 
-This is a release candidate, not a stable or medical release. Unit and browser results must be checked for the exact candidate commit in GitHub Actions; no passing status is asserted by this document.
+This document tracks the final v1.0.0 source and its historical candidates. Stable publication is gated by the release workflow; this is not a medical release. Unit and browser results must be checked for the exact candidate commit in GitHub Actions; no passing status is asserted by this document.
 
 ## Automated gates
 - Syntax, Node unit tests and CLI example audits.
@@ -66,6 +66,12 @@ Run browser checks locally: `npm install --no-save --package-lock=false --ignore
 - Manual **Deploy qualified GitHub Pages** workflow requires the latest successful exact-commit push run of ci.yml, current main head at preparation, and integrity-verified web package. It uses scoped permissions, a serialized deployment group and the github-pages environment. It does not modify Pages settings. The main branch may advance after preparation; the selected immutable commit remains the deployment target.
 - Set Settings → Pages → Source to GitHub Actions before manual dispatch. After deployment, the verifier compares every served asset and records JSON evidence; failure remains visible and does not imply rollback.
 - Physical-device and assistive-technology acceptance remains mandatory for the stable tag. No actual Pages publication is claimed.
+
+## Final v1.0.0 source
+- RC10 passed all quality and deployment jobs, including live published byte verification: [quality](https://github.com/ManeeshNandan/ChromaBridge/actions/runs/47683589693), [deployment](https://github.com/ManeeshNandan/ChromaBridge/actions/runs/47684214154). This evidence applies to RC10, not the new final commit.
+- Final version identifiers and offline hashes are synchronized. No new application features.
+- After final Quality checks passes, run Deploy qualified GitHub Pages on main. Complete and document all manual acceptance gates on the final commit. Then run **Publish stable v1.0.0** with the maintainer's evidence issue number and truthful acceptance confirmation. The workflow verifies exact CI and current live bytes, rebuilds packages, and refuses an existing tag. It creates the GitHub release only after those checks pass.
+- The issue attestation is supplied by a maintainer; the workflow does not independently verify physical tests or the accuracy of the attestation.
 
 ## Outstanding release gates
 - Real iOS Safari and Android Chrome; physical cameras, permission cancellation and installed voices.
