@@ -16,3 +16,7 @@ Record exact commit, candidate version, device/OS/browser versions, date, tester
 | Live deployment | Run Verify published GitHub Pages on the exact candidate checkout | Every served shell asset matches; evidence artifact retained |
 
 Automated browser coverage is not equivalent to device or assistive-technology testing. No stable tag until required evidence is recorded. Scope remains the documented restricted SVG, bounded silent video, local utilities and experimental simulations.
+
+### Publishing procedure
+
+Enable GitHub Actions as the Pages source, wait for Quality checks to pass on the chosen main commit, and dispatch Deploy qualified GitHub Pages. Record the deployment workflow run and published-byte-verification artifact. The environment may require approval. Do not treat a deployment job alone as evidence of byte verification. The workflow does not automatically roll back a published deployment if the subsequent verification fails.

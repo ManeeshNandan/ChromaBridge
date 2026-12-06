@@ -1,4 +1,4 @@
-# Release qualification — 1.0.0-rc.9
+# Release qualification — 1.0.0-rc.10
 
 This is a release candidate, not a stable or medical release. Unit and browser results must be checked for the exact candidate commit in GitHub Actions; no passing status is asserted by this document.
 
@@ -60,6 +60,12 @@ Run browser checks locally: `npm install --no-save --package-lock=false --ignore
 - CI creates a minimal web archive from tracked app shell files, worker, license and .nojekyll. It verifies every archive entry against HEAD and includes its checksum with source and extension packages.
 - Read-only Verify published GitHub Pages workflow can be manually dispatched after Pages deployment; it compares bytes to the selected commit and uploads evidence. It does not enable or modify Pages settings.
 - [Manual acceptance checklist](ACCEPTANCE.md) records exact device, browser, commit and security/usability results. No physical or live deployment pass is asserted.
+
+## RC10 additions
+- RC9 passed all jobs: 85 Node, 40 browser passes, 14 scoped skips; 66 source, 24 web and 8 extension archive files verified. [Evidence](https://github.com/ManeeshNandan/ChromaBridge/actions/runs/47683263473).
+- Manual **Deploy qualified GitHub Pages** workflow requires the latest successful exact-commit push run of ci.yml, current main head at preparation, and integrity-verified web package. It uses scoped permissions, a serialized deployment group and the github-pages environment. It does not modify Pages settings. The main branch may advance after preparation; the selected immutable commit remains the deployment target.
+- Set Settings → Pages → Source to GitHub Actions before manual dispatch. After deployment, the verifier compares every served asset and records JSON evidence; failure remains visible and does not imply rollback.
+- Physical-device and assistive-technology acceptance remains mandatory for the stable tag. No actual Pages publication is claimed.
 
 ## Outstanding release gates
 - Real iOS Safari and Android Chrome; physical cameras, permission cancellation and installed voices.

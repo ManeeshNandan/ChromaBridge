@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.10
+- Add exact-commit CI-gated manual Pages deployment from the verified web archive.
+- Reject non-main, unqualified and stale qualification results; add four qualification tests.
+- Capture qualification, package checksum and post-deployment byte evidence.
+- Record passing RC9 evidence and clarify remaining manual acceptance gates.
+
 ## 1.0.0-rc.9
 - Add exact-commit minimal web distribution and archive verification.
 - Add read-only manual GitHub Pages byte verification workflow and evidence artifact.

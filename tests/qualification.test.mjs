@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {selectQualifiedRun} from '../scripts/require-qualified-run.mjs';
+const sha='a'.repeat(40),repo='owner/project',target={sha,repo};
+const valid={id:10,head_sha:sha,head_branch:'main',event:'push',status:'completed',conclusion:'success',head_repository:{full_name:repo},repository:{full_name:repo},path:'.github/workflows/ci.yml'};
+const select=(...runs)=>selectQualifiedRun({workflow_runs:runs},target);
+test('qualified push must match the exact main commit and repository',()=>{assert.equal(select(valid).run_id,10);for(const change of [{head_sha:'b'.repeat(40)},{head_branch:'dev'},{event:'pull_request'},{head_repository:{full_name:'fork/project'}},{repository:{full_name:'other/project'}},{path:'.github/workflows/other.yml'}])assert.throws(()=>select({...valid,...change}))});
+test('unsuccessful, running or missing qualification fails closed',()=>{for(const change of [{status:'in_progress',conclusion:null},{conclusion:'failure'},{conclusion:'cancelled'},{conclusion:'skipped'}])assert.throws(()=>select({...valid,...change}));assert.throws(()=>select());assert.throws(()=>selectQualifiedRun({},target))});
+test('newer push qualification failure cannot use a stale success',()=>{assert.throws(()=>select(valid,{...valid,id:11,conclusion:'failure'}));assert.equal(select(valid,{...valid,id:11}).run_id,11);assert.equal(select(valid,{...valid,id:12,head_sha:'c'.repeat(40)}).run_id,10)});
+test('malformed release targets and run IDs are rejected',()=>{assert.throws(()=>selectQualifiedRun({workflow_runs:[valid]},{sha:'HEAD',repo}));assert.throws(()=>selectQualifiedRun({workflow_runs:[valid]},{sha,repo,branch:'dev'}));assert.throws(()=>select({...valid,id:'10'}))});

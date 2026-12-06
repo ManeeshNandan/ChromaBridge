@@ -2,7 +2,7 @@
 
 **Bridging the colour gap.**
 
-A privacy-first, open-source colour accessibility toolkit for the web. Version 1.0.0-rc.9 is a release candidate, not a stable or clinically validated tool. See [release qualification](docs/RELEASE.md).
+A privacy-first, open-source colour accessibility toolkit for the web. Version 1.0.0-rc.10 is a release candidate, not a stable or clinically validated tool. See [release qualification](docs/RELEASE.md).
 
 ## Features
 - Vision Studio: protanopia, deuteranopia, tritanopia and grayscale approximation; adjustable blend, live swatches.
@@ -36,6 +36,8 @@ RC6 passed all three automated jobs (79 Node tests, 34 browser passes and 14 con
 RC7 passed 80 Node tests and verified 22 shell hashes, but one browser upgrade test failed at the rejected-cache assertion (33 passed, 14 scoped skips). RC8 validates all candidate responses before opening a cache, prevents same-version overwrite and adds worker fault-injection and keyboard/reduced-motion tests. Exact RC8 qualification is pending.
 
 RC8 passed all automated gates (85 Node tests, 40 browser passes, 14 configured skips). [RC8 evidence](https://github.com/ManeeshNandan/ChromaBridge/actions/runs/47682936427). RC9 adds a minimal verified web-only distribution, a read-only Pages verification workflow and a [manual acceptance checklist](docs/ACCEPTANCE.md). Live deployment has not been verified.
+
+RC9 passed all automated gates: 85 Node tests, 40 browser passes, 14 scoped skips, and exact archive validation (66 source, 24 web, 8 extension files). [RC9 evidence](https://github.com/ManeeshNandan/ChromaBridge/actions/runs/47683263473). RC10 adds a manually dispatched, CI-gated Pages deployment workflow. To use it, set Settings → Pages → Source to GitHub Actions, then run **Deploy qualified GitHub Pages** on main after Quality checks completes. The workflow refuses an unqualified commit and verifies the served bytes after deployment. Pages settings and live deployment have not been changed or verified by this release.
 
 ## Run locally
 

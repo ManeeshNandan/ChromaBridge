@@ -1,0 +1,91 @@
+name: Deploy qualified GitHub Pages
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: chromabridge-pages
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Require exact latest successful quality run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p evidence
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" -f head_sha="$GITHUB_SHA" -f branch=main -f event=push -f per_page=100 > "$RUNNER_TEMP/quality-runs.json"
+          node scripts/require-qualified-run.mjs "$RUNNER_TEMP/quality-runs.json" > evidence/QUALIFICATION.json
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+      - run: npm run integrity:check
+      - name: Build verified web package
+        run: |
+          python3 scripts/package-web.py
+          mkdir -p site
+          unzip -q dist/ChromaBridge-web.zip -d site
+          sha256sum dist/ChromaBridge-web.zip > evidence/SHA256SUMS
+          git rev-parse HEAD > evidence/SOURCE_COMMIT.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deployment-qualification
+          path: evidence/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/
+  deploy:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish verified web package
+        id: deployment
+        uses: actions/deploy-pages@v4
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify published bytes
+        run: |
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/SOURCE_COMMIT.txt
+          for attempt in 1 2 3; do
+            if node scripts/verify-deployment.mjs https://maneeshnandan.github.io/ChromaBridge/ > evidence/deployment.json; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then sleep 15; fi
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: published-byte-verification
+          path: evidence/
+          if-no-files-found: error
