@@ -2,7 +2,7 @@
 
 **Bridging the colour gap.**
 
-A privacy-first, open-source colour accessibility toolkit for the web. Version 1.0.0-rc.8 is a release candidate, not a stable or clinically validated tool. See [release qualification](docs/RELEASE.md).
+A privacy-first, open-source colour accessibility toolkit for the web. Version 1.0.0-rc.9 is a release candidate, not a stable or clinically validated tool. See [release qualification](docs/RELEASE.md).
 
 ## Features
 - Vision Studio: protanopia, deuteranopia, tritanopia and grayscale approximation; adjustable blend, live swatches.
@@ -34,6 +34,8 @@ RC5 completed all automated gates: 75 Node tests, 33 browser tests passed, 12 sc
 RC6 passed all three automated jobs (79 Node tests, 34 browser passes and 14 configured skips). [RC6 evidence](https://github.com/ManeeshNandan/ChromaBridge/actions/runs/47682257852). RC7 adds embedded SHA-256 digests for every offline shell asset and a same-MIME tampered stylesheet regression. Run `npm run integrity:generate` after changing shell assets and bump the release version. No live deployment or physical-device qualification is claimed.
 
 RC7 passed 80 Node tests and verified 22 shell hashes, but one browser upgrade test failed at the rejected-cache assertion (33 passed, 14 scoped skips). RC8 validates all candidate responses before opening a cache, prevents same-version overwrite and adds worker fault-injection and keyboard/reduced-motion tests. Exact RC8 qualification is pending.
+
+RC8 passed all automated gates (85 Node tests, 40 browser passes, 14 configured skips). [RC8 evidence](https://github.com/ManeeshNandan/ChromaBridge/actions/runs/47682936427). RC9 adds a minimal verified web-only distribution, a read-only Pages verification workflow and a [manual acceptance checklist](docs/ACCEPTANCE.md). Live deployment has not been verified.
 
 ## Run locally
 

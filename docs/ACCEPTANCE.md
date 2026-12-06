@@ -1,0 +1,18 @@
+# Manual release acceptance
+
+Record exact commit, candidate version, device/OS/browser versions, date, tester, result and evidence reference. Do not submit personal images or camera frames as evidence. A missing result is not a pass.
+
+| Gate | Procedure | Expected result |
+| --- | --- | --- |
+| iOS Safari | Open HTTPS app, choose a local image, simulate, export, reload offline | Correct preview and readable controls; no file upload; usable export and offline startup |
+| Android Chrome | Install PWA, close/reopen, update with existing profile | New release loads and profile remains intact |
+| Camera hardware | Grant, deny, cancel, freeze, switch and stop; background the page | Clear permission messaging and no retained active tracks after stop |
+| Speech | Select available local voices in supported languages | Correct optional speech or clear fallback; no claim every voice exists |
+| Video | Try supported and unsupported codecs, record, stop and inspect output | Preview is bounded; supported recordings decode; unsupported inputs fail clearly |
+| Browser extension | Install unpacked in Chrome and Edge; grant active-tab access on a benign page | Correct sampling and screenshot preview; restricted tabs fail clearly; no uploads |
+| Assistive technology | Keyboard-only, VoiceOver/TalkBack or desktop screen reader, 200% zoom, reduced motion | Labels, focus order, results and navigation understandable |
+| User acceptance | Consenting users with colour vision differences try representative tasks | Record usability problems and resolve blockers; no medical efficacy claims |
+| Security review | Review permissions, local data paths, SVG restrictions, cache and export boundaries | Record findings and resolve release-blocking defects |
+| Live deployment | Run Verify published GitHub Pages on the exact candidate checkout | Every served shell asset matches; evidence artifact retained |
+
+Automated browser coverage is not equivalent to device or assistive-technology testing. No stable tag until required evidence is recorded. Scope remains the documented restricted SVG, bounded silent video, local utilities and experimental simulations.

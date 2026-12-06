@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.9
+- Add exact-commit minimal web distribution and archive verification.
+- Add read-only manual GitHub Pages byte verification workflow and evidence artifact.
+- Add physical device, assistive technology, security and usability acceptance checklist.
+- Record passing RC8 qualification evidence.
+
 ## 1.0.0-rc.8
 - Stage and verify all shell responses before opening a candidate cache; reject redirects and same-version cache reuse.
 - Roll back cache-write failures and avoid creating empty caches on misses.

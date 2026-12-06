@@ -1,4 +1,4 @@
-# Release qualification — 1.0.0-rc.8
+# Release qualification — 1.0.0-rc.9
 
 This is a release candidate, not a stable or medical release. Unit and browser results must be checked for the exact candidate commit in GitHub Actions; no passing status is asserted by this document.
 
@@ -54,6 +54,12 @@ Run browser checks locally: `npm install --no-save --package-lock=false --ignore
 - Cache writes roll back on handled failures; cache misses no longer create empty caches. Unit fault injection tests exercise valid, modified, write-failure and existing-version cases.
 - Avoid navigating during a deliberately invalid update fixture (navigation can schedule another install); verify old worker content by fetch and retain cache-absence assertions.
 - Keyboard slider and reduced-motion regressions across browser engines. These checks are not a comprehensive accessibility audit.
+
+## RC9 additions
+- RC8 passed all three CI jobs: 85 Node tests, 40 browser passes, 14 scoped skips. [Evidence](https://github.com/ManeeshNandan/ChromaBridge/actions/runs/47682936427).
+- CI creates a minimal web archive from tracked app shell files, worker, license and .nojekyll. It verifies every archive entry against HEAD and includes its checksum with source and extension packages.
+- Read-only Verify published GitHub Pages workflow can be manually dispatched after Pages deployment; it compares bytes to the selected commit and uploads evidence. It does not enable or modify Pages settings.
+- [Manual acceptance checklist](ACCEPTANCE.md) records exact device, browser, commit and security/usability results. No physical or live deployment pass is asserted.
 
 ## Outstanding release gates
 - Real iOS Safari and Android Chrome; physical cameras, permission cancellation and installed voices.

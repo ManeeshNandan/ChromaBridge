@@ -1,4 +1,4 @@
-"""Verify both ZIPs contain exactly the expected tracked bytes from HEAD."""
+"""Verify all ZIPs contain exactly the expected tracked bytes from HEAD."""
 import subprocess
 import zipfile
 from pathlib import Path
@@ -35,3 +35,11 @@ if __name__ == "__main__":
     verify(Path("dist/ChromaBridge-source.zip"), "ChromaBridge/")
     verify(Path("dist/ChromaBridge-extension.zip"), "",
            lambda name: name == "LICENSE" or name.startswith("extension/"))
+
+    # Independently derive the deployable file set and compare each archived blob.
+    from importlib.util import spec_from_file_location, module_from_spec
+    spec = spec_from_file_location("package_web", Path(__file__).with_name("package-web.py"))
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    paths = set(module.web_paths(git("show", "HEAD:sw.js").decode("utf-8")))
+    verify(Path("dist/ChromaBridge-web.zip"), "", lambda name: name in paths)
